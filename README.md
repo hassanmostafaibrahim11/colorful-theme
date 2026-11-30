@@ -8,10 +8,10 @@ A `userChrome.css` that gives Firefox a translucent, gradient "glass" look. The 
   <img src="screenshots/Screenshot From 2026-11-30 17-01-42.png" width="49%" alt="Light mode">
   <img src="screenshots/Screenshot From 2026-11-30 19-25-04.png" width="49%" alt="Dark mode">
 </p>
-![Light mode](screenshots/Screenshot From 2026-11-30 17-01-42.png)
-![Light mode](screenshots/Screenshot From 2026-11-30 17-02-40.png)
-![Dark mode](screenshots/Screenshot From 2026-11-30 19-25-04.png)
-![Dark mode](screenshots/Screenshot From 2026-11-30 17-03-37.png)
+<p>
+  <img src="screenshots/Screenshot From 2026-11-30 17-02-40.png" width="49%" alt="Light mode">
+  <img src="screenshots/Screenshot From 2026-11-30 17-03-37.png" width="49%" alt="Dark mode">
+</p>
 
 ## Features
 
