@@ -93,4 +93,4 @@ The file is meant to be read top to bottom, and **later rules win**. The theme-d
 
 ## License
 
-MIT. Replace this with the license you prefer.
+MIT.
