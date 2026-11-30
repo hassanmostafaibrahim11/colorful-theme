@@ -4,7 +4,10 @@ A userChrome.css that gives the URL bar, suggestions dropdown, menus and panels 
 
 A `userChrome.css` that gives Firefox a translucent, gradient "glass" look. The URL bar, its suggestions dropdown, the main menu and the panels all share one gradient that is **derived from your active Firefox theme**, in both light and dark mode. Tabs get their own rotating colors.
 
-
+<p>
+  <img src="screenshots/Screenshot From 2026-11-30 17-01-42.png" width="49%" alt="Light mode">
+  <img src="screenshots/Screenshot From 2026-11-30 19-25-04.png" width="49%" alt="Dark mode">
+</p>
 ![Light mode](screenshots/Screenshot From 2026-11-30 17-01-42.png)
 ![Light mode](screenshots/Screenshot From 2026-11-30 17-02-40.png)
 ![Dark mode](screenshots/Screenshot From 2026-11-30 19-25-04.png)
