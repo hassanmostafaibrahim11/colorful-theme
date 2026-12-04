@@ -677,7 +677,7 @@ panel-list {
 @media (prefers-color-scheme: dark) {
   :root {
     --theme-base: var(--lwt-accent-color, #000);
-    --theme-max-alpha: var(--a-bar)
+    --theme-max-alpha: 0.6;
 
     /* التطابق مع الثيمين: 1 = نفس اللون بالظبط، 0 = لون مختلف.
        قيمة 0.05 هي المسامحة: كبّرها لو اللون الفعلي مختلف شوية، وصغّرها لو بيلقط ثيمات تانية. */
