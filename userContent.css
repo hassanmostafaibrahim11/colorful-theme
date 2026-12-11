@@ -1,0 +1,10 @@
+/*@import "Content.css";*/
+/* ضع الملف ده في: <profile>/chrome/userContent.css
+   علشان صفحات الـ sidebar نفسها (Bookmarks / History) تبان فيها الخلفية */
+   /*
+@-moz-document url-prefix("chrome://browser/content/places/"),
+               url-prefix("chrome://browser/content/syncedtabs/") {
+  html, body, #bookmarksPanel, #history-panel, tree {
+    background: transparent !important;
+  }
+}*/

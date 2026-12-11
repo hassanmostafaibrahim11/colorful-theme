@@ -1,0 +1,131 @@
+/* =====================================================
+   Cosmic Firefox - userContent.css
+   صفحة New Tab / Home بنجوم متحركة + لوجو متوهج
+   ===================================================== */
+
+@-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+
+  :root, body {
+    --newtab-background-color: transparent !important;
+    --newtab-background-color-secondary: rgba(255, 255, 255, 0.06) !important;
+    --newtab-text-primary-color: #e8e8f6 !important;
+    --newtab-element-hover-color: rgba(0, 229, 255, 0.12) !important;
+    --newtab-primary-action-background: #00e5ff !important;
+    color-scheme: dark !important;
+  }
+
+  html {
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 38%, rgba(139, 92, 246, 0.20), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 85% 95%, rgba(0, 229, 255, 0.11), transparent 70%),
+      radial-gradient(ellipse 45% 40% at 10% 85%, rgba(255, 79, 163, 0.08), transparent 70%),
+      #04040a !important;
+  }
+  body { background: transparent !important; }
+
+  /* ---------- النجوم ---------- */
+  html::before,
+  html::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-repeat: repeat;
+  }
+
+  /* طبقة نجوم صغيرة بتنزل ببطء */
+  html::before {
+    background-size: 200px 200px;
+    background-image:
+      radial-gradient(1px 1px at 20px 30px,  #ffffff, transparent),
+      radial-gradient(1px 1px at 140px 80px, #cfd8ff, transparent),
+      radial-gradient(1px 1px at 70px 150px, #ffffff, transparent),
+      radial-gradient(1px 1px at 180px 170px,#dfe6ff, transparent),
+      radial-gradient(1px 1px at 110px 20px, #ffffff, transparent),
+      radial-gradient(1px 1px at 40px 105px, #e6ebff, transparent),
+      radial-gradient(1px 1px at 160px 125px,#ffffff, transparent);
+    animation: sp-drift-a 120s linear infinite;
+    opacity: 0.85;
+  }
+
+  /* طبقة نجوم أكبر وملونة بتلمع */
+  html::after {
+    background-size: 350px 350px;
+    background-image:
+      radial-gradient(1.7px 1.7px at 60px 90px,   #ffffff, transparent),
+      radial-gradient(2.2px 2.2px at 250px 40px,  #00e5ff, transparent),
+      radial-gradient(1.7px 1.7px at 300px 260px, #ff8fb2, transparent),
+      radial-gradient(2.2px 2.2px at 130px 300px, #a797ff, transparent),
+      radial-gradient(1.7px 1.7px at 200px 180px, #ffffff, transparent),
+      radial-gradient(1.4px 1.4px at 20px 230px,  #7df3ff, transparent);
+    animation:
+      sp-drift-b 200s linear infinite,
+      sp-twinkle 4s ease-in-out infinite alternate;
+  }
+
+  @keyframes sp-drift-a { to { background-position: 0 200px; } }
+  @keyframes sp-drift-b { to { background-position: -350px 350px; } }
+  @keyframes sp-twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+
+  /* المحتوى فوق النجوم */
+  #root, .outer-wrapper { position: relative; z-index: 1; background: transparent !important; }
+
+  /* ---------- اللوجو الملون ---------- */
+  .logo-and-wordmark .logo,
+  .logo-and-wordmark .wordmark {
+    filter:
+      drop-shadow(0 0 14px rgba(139, 92, 246, 0.6))
+      drop-shadow(0 0 38px rgba(0, 229, 255, 0.25));
+  }
+  .logo-and-wordmark { animation: sp-float 7s ease-in-out infinite; }
+  @keyframes sp-float { 50% { transform: translateY(-7px); } }
+
+  /* ---------- مربع البحث ---------- */
+  .search-wrapper .search-handoff-button,
+  .search-wrapper input {
+    background: rgba(14, 14, 28, 0.72) !important;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(139, 92, 246, 0.42) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.14) !important;
+    color: #e8e8f6 !important;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-wrapper .search-handoff-button:hover,
+  .search-wrapper input:focus {
+    border-color: #00e5ff !important;
+    box-shadow: 0 0 0 1px #00e5ff, 0 0 22px rgba(0, 229, 255, 0.35) !important;
+  }
+
+  /* ---------- Top sites ---------- */
+  .top-site-outer .tile {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    border-radius: 16px !important;
+    box-shadow: none !important;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  }
+  .top-site-outer:hover .tile {
+    transform: translateY(-3px);
+    border-color: #00e5ff;
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.35) !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html::before, html::after, .logo-and-wordmark { animation: none !important; }
+  }
+}
+
+/* ---------- صفحات الـ about: الداخلية (Settings إلخ) ---------- */
+@-moz-document url-prefix("about:preferences"), url-prefix("about:addons"), url-prefix("about:config"), url-prefix("about:logins") {
+  :root {
+    --in-content-page-background: #07070f !important;
+    --in-content-box-background: #12121f !important;
+    --in-content-primary-button-background: #00e5ff !important;
+    --in-content-primary-button-text-color: #00131a !important;
+    --in-content-accent-color: #00e5ff !important;
+    --in-content-border-color: rgba(139, 92, 246, 0.4) !important;
+    --in-content-focus-outline-color: #00e5ff !important;
+  }
+}

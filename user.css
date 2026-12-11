@@ -1,0 +1,173 @@
+/* =====================================================
+   Cosmic Firefox - userChrome.css
+   فضاء غامق + نيون (سيان / بنفسجي / وردي)
+   ===================================================== */
+
+:root {
+  color-scheme: dark !important;
+
+  --sp-bg: #06060d;
+  --sp-bg2: #0c0c19;
+  --sp-surface: #12121f;
+  --sp-text: #e8e8f6;
+  --sp-cyan: #00e5ff;
+  --sp-purple: #8b5cf6;
+  --sp-pink: #ff4fa3;
+  --sp-border: rgba(139, 92, 246, 0.38);
+  --sp-grad: linear-gradient(90deg, #00e5ff, #8b5cf6, #ff4fa3);
+
+  /* Toolbar / frame */
+  --lwt-accent-color: var(--sp-bg) !important;
+  --lwt-text-color: var(--sp-text) !important;
+  --toolbar-bgcolor: var(--sp-bg2) !important;
+  --toolbar-color: var(--sp-text) !important;
+  --toolbar-non-lwt-bgcolor: var(--sp-bg2) !important;
+  --toolbar-non-lwt-textcolor: var(--sp-text) !important;
+  --toolbarbutton-hover-background: rgba(0, 229, 255, 0.12) !important;
+  --toolbarbutton-active-background: rgba(139, 92, 246, 0.28) !important;
+
+  /* Tabs */
+  --tab-selected-bgcolor: rgba(139, 92, 246, 0.2) !important;
+  --tab-selected-textcolor: #fff !important;
+  --tab-loading-fill: var(--sp-cyan) !important;
+
+  /* Url bar */
+  --toolbar-field-background-color: rgba(255, 255, 255, 0.045) !important;
+  --toolbar-field-color: var(--sp-text) !important;
+  --toolbar-field-border-color: var(--sp-border) !important;
+  --toolbar-field-focus-background-color: var(--sp-surface) !important;
+  --toolbar-field-focus-color: #fff !important;
+  --toolbar-field-focus-border-color: var(--sp-cyan) !important;
+  --urlbar-box-bgcolor: rgba(255, 255, 255, 0.045) !important;
+  --urlbar-box-hover-bgcolor: rgba(0, 229, 255, 0.1) !important;
+  --urlbar-box-active-bgcolor: rgba(139, 92, 246, 0.25) !important;
+  --urlbar-box-text-color: var(--sp-text) !important;
+
+  /* Panels / menus / dropdowns */
+  --arrowpanel-background: #0d0d1a !important;
+  --arrowpanel-color: var(--sp-text) !important;
+  --arrowpanel-border-color: var(--sp-border) !important;
+  --arrowpanel-dimmed: rgba(139, 92, 246, 0.2) !important;
+  --arrowpanel-dimmed-further: rgba(139, 92, 246, 0.32) !important;
+  --autocomplete-popup-background: #0d0d1a !important;
+  --autocomplete-popup-color: var(--sp-text) !important;
+  --autocomplete-popup-highlight-background: rgba(139, 92, 246, 0.35) !important;
+  --autocomplete-popup-highlight-color: #fff !important;
+  --autocomplete-popup-hover-background: rgba(0, 229, 255, 0.12) !important;
+
+  /* Sidebar */
+  --sidebar-background-color: var(--sp-bg2) !important;
+  --sidebar-text-color: var(--sp-text) !important;
+  --sidebar-border-color: var(--sp-border) !important;
+
+  /* Buttons / focus */
+  --button-primary-bgcolor: var(--sp-cyan) !important;
+  --button-primary-hover-bgcolor: #5cf0ff !important;
+  --button-primary-active-bgcolor: #00b8cc !important;
+  --button-primary-color: #00131a !important;
+  --focus-outline-color: var(--sp-cyan) !important;
+  --in-content-primary-button-background: var(--sp-cyan) !important;
+  --in-content-primary-button-text-color: #00131a !important;
+
+  scrollbar-color: var(--sp-purple) transparent;
+}
+
+/* ---------- Frame ---------- */
+#navigator-toolbox,
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar,
+#titlebar {
+  background: var(--sp-bg2) !important;
+  border: none !important;
+}
+#TabsToolbar { background: var(--sp-bg) !important; }
+#navigator-toolbox::after { border-bottom-color: var(--sp-border) !important; }
+
+/* ---------- Tabs ---------- */
+.tab-background {
+  position: relative;
+  border-radius: 9px !important;
+  margin-block: 3px !important;
+}
+.tabbrowser-tab:not([selected]):hover .tab-background {
+  background: rgba(0, 229, 255, 0.08) !important;
+}
+.tabbrowser-tab[selected] .tab-background {
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.28), rgba(0, 229, 255, 0.07)) !important;
+  border: 1px solid var(--sp-border) !important;
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.25) !important;
+}
+/* خط التدرج تحت التاب المحدد */
+.tabbrowser-tab[selected] .tab-background::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sp-grad);
+  box-shadow: 0 0 8px var(--sp-purple);
+}
+.tab-label { font-weight: 500; }
+
+/* ---------- URL bar ---------- */
+#urlbar-background {
+  border-radius: 11px !important;
+  border: 1px solid var(--sp-border) !important;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+#urlbar:hover > #urlbar-background { border-color: rgba(0, 229, 255, 0.55) !important; }
+#urlbar[focused] > #urlbar-background,
+#urlbar[open] > #urlbar-background {
+  background: var(--sp-surface) !important;
+  border-color: var(--sp-cyan) !important;
+  box-shadow:
+    0 0 0 1px var(--sp-cyan),
+    0 0 18px rgba(0, 229, 255, 0.35),
+    0 0 34px rgba(139, 92, 246, 0.28) !important;
+}
+#urlbar[breakout][breakout-extend] > #urlbar-background {
+  border-radius: 14px !important;
+}
+.urlbarView-row[selected],
+.urlbarView-row:hover { border-radius: 8px !important; }
+.urlbarView-row[selected] { background: rgba(139, 92, 246, 0.35) !important; }
+.urlbarView-title strong, .urlbarView-title b { color: #fff; }
+
+/* ---------- Toolbar buttons ---------- */
+toolbarbutton.toolbarbutton-1 { border-radius: 8px !important; }
+
+/* ---------- Panels & context menus ---------- */
+panel, menupopup, .panel-viewstack {
+  --panel-background: #0d0d1a;
+  --panel-color: var(--sp-text);
+  --panel-border-color: var(--sp-border);
+  --panel-border-radius: 12px;
+  --panel-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 22px rgba(139, 92, 246, 0.18);
+}
+menupopup {
+  --panel-background: #0d0d1a;
+  border-radius: 12px !important;
+}
+menuitem[_moz-menuactive="true"]:not([disabled="true"]),
+menu[_moz-menuactive="true"]:not([disabled="true"]),
+.subviewbutton:not([disabled]):hover,
+.panel-subviewbutton:not([disabled]):hover {
+  background: rgba(139, 92, 246, 0.3) !important;
+  color: #fff !important;
+  border-radius: 7px !important;
+}
+menuseparator { border-color: var(--sp-border) !important; }
+
+/* ---------- Sidebar ---------- */
+#sidebar-box, #sidebar-header { background: var(--sp-bg2) !important; color: var(--sp-text) !important; }
+
+/* ---------- Notifications ---------- */
+notification-message, .notificationbox-stack notification-message {
+  --message-bar-background-color: #12121f;
+  --message-bar-text-color: var(--sp-text);
+  border: 1px solid var(--sp-border) !important;
+  border-radius: 10px !important;
+}

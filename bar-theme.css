@@ -1,0 +1,49 @@
+/* ==========================================================
+   bar-theme.css  (optional - delete the @import line in
+   userChrome.css to remove it completely)
+   URL bar, URL dropdown and the right (hamburger) menu:
+   soft transparent purple -> teal gradient over a dark base,
+   with blur. Icons are NOT touched.
+   ========================================================== */
+
+:root {
+  --bar-gradient: linear-gradient(90deg,
+    rgba(96, 52, 180, 0.22),
+    rgba(22, 130, 150, 0.22));
+  --bar-gradient-strong: linear-gradient(90deg,
+    rgba(96, 52, 180, 0.30),
+    rgba(22, 130, 150, 0.30));
+  --bar-base: rgba(8, 10, 22, 0.80);
+  --bar-line: rgba(63, 216, 232, 0.30);
+}
+
+/* ---------- URL bar ---------- */
+#urlbar-background {
+  background: var(--bar-gradient), var(--bar-base) !important;
+  border: 1px solid var(--bar-line) !important;
+  box-shadow: none !important;
+}
+#urlbar[focused] #urlbar-background,
+#urlbar[open] #urlbar-background {
+  background: var(--bar-gradient-strong), var(--bar-base) !important;
+  backdrop-filter: blur(14px);
+}
+
+/* ---------- URL bar dropdown (suggestions) ---------- */
+.urlbarView {
+  background: transparent !important;
+}
+
+/* ---------- Right menu (hamburger) and other panels ---------- */
+panel,
+#appMenu-popup {
+  --arrowpanel-background: rgba(10, 12, 26, 0.88) !important;
+  --panel-background: rgba(10, 12, 26, 0.88) !important;
+  --arrowpanel-border-color: rgba(63, 216, 232, 0.35) !important;
+  --panel-border-color: rgba(63, 216, 232, 0.35) !important;
+}
+.panel-arrowcontent {
+  background-image: linear-gradient(90deg,
+    rgba(96, 52, 180, 0.25),
+    rgba(22, 130, 150, 0.25)) !important;
+}
