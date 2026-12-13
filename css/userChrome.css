@@ -43,7 +43,7 @@
   --c3: 18, 52, 62;      /* تيل غامق */
 
   --a-tab: 0.20;         /* شفافية التاب النشط (أقل = أشفّ) */
-  --a-bar: 0.70;         /* شفافية شريط العنوان وقائمته */
+  --a-bar: 0.85;         /* شفافية شريط العنوان وقائمته */
   --a-panel: var(--a-bar);   /* القوائم والـ panels: نفس شفافية الشريط وقائمته بالظبط (الفاتح بيستخدم --a-light) */
   --a-menu: 0;          /* طبقة اللون الأساسي تحت تدرج القوائم: 0 = من غير طبقة، التدرج بس زي قائمة الـ url */
 
@@ -431,7 +431,7 @@ panel:not(:has(panelview))::part(content) {
   border-bottom-left-radius: 999px;
   border-top-right-radius: 999px;
   border-bottom-right-radius: 999px;
-  background: var(--sel-border-grad);
+  background: var(--url-ring-grad, var(--sel-border-grad));   /* من نفس تدرج الشريط */
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
           mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -554,6 +554,7 @@ panel-list {
    لو عايز ترجع للشكل القديم: امسح البلوك ده كله.
    ========================================================== */
 :root {
+  --sel-tab-strength: 22%;  /* خلفية التاب النشط في الداكن: كبّره = أوضح */
   --tab-lift: white;        /* اللون اللي بنفتّح بيه. في الفاتح جرّب black عشان النشط يبان أغمق وأوضح */
 }
 
@@ -561,7 +562,7 @@ panel-list {
 #tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
   background: color-mix(in srgb,
     color-mix(in srgb, rgb(var(--tab-c)) 72%, var(--tab-lift)),   /* 72% = لون التاب، الباقي تفتيح */
-    transparent 90%) !important;                                   /* 90% شفاف = نفس شفافية 0.10 */
+    transparent calc(100% - var(--sel-tab-strength))) !important;   /* قوة لون النشط (غير النشط 10%) */
 }
 
 /* الكتابة وزرار الإغلاق */
@@ -584,10 +585,19 @@ panel-list {
    التاب النشط في الفاتح: كتابة وحدود بدرجات غامقة من نفس لون التاب
    ========================================================== */
 @media (prefers-color-scheme: light) {
+  :root { --sel-tab-strength: 18%; }   /* خلفية التاب النشط في الفاتح: كبّره = أوضح */
+
   #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+1) { --tab-fg-sel: 176, 30, 124; }   /* ماجنتا */
   #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+2) { --tab-fg-sel: 72, 120, 10; }    /* ليموني */
   #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+3) { --tab-fg-sel: 176, 92, 20; }    /* برتقالي */
   #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+4) { --tab-fg-sel: 0, 120, 140; }    /* سماوي */
+
+  /* الخلفية: لون التاب نفسه من غير تفتيح بالأبيض */
+  #tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
+    background: color-mix(in srgb,
+      color-mix(in srgb, rgb(var(--tab-c)) var(--sel-tab-strength), white) 55%,   /* 55% = كبّرها عشان تبقى أفتح من غير النشط أكتر */
+      transparent) !important;
+  }
 
   /* الكتابة وزرار الإغلاق */
   #tabbrowser-tabs .tabbrowser-tab[selected] .tab-label,
@@ -621,7 +631,8 @@ panel-list {
 
 
 /* ==========================================================
-   الفاتح: تدرج الشريط وقائمته والقائمة اليمين من لون الثيم نفسه (3 درجات)
+   الفاتح: تدرج الشريط وقائمته وباقي القوائم من لون الثيم نفسه
+   (3 درجات متباينة: أغمق ← قريب من الثيم ← أفتح، بنفس لون الثيم)
    (في آخر الملف عشان يغلب --bar-grad / --glass-grad / --panel-grad اللي في بلوك الفاتح فوق)
    ========================================================== */
 @media (prefers-color-scheme: light) {
@@ -630,25 +641,24 @@ panel-list {
        (جرّب --toolbar-bgcolor أو --toolbar-field-background-color) */
     --theme-base: var(--lwt-accent-color, #e8e6f0);
 
-    --theme-alpha: 95%;   /* نسبة ظهور اللون: 95% = اللون ظاهر 95% والباقي شفاف (قلّلها = أشفّ) */
+    --theme-alpha: 85%;       /* شفافية الشريط وقائمته في الفاتح: قلّلها = أشفّ ، 100% = معتم */
+    --theme-cmin: 0;          /* أقل لونية: 0 = الثيم الرمادي/الأبيض ياخد تدرج رمادي من غير لون غريب */
+    --theme-hue-shift: 0;     /* إزاحة بسيطة في درجة اللون بين الأطراف (جرّب 12 لو عايز تباين لوني أكتر) */
 
-    /* التلات درجات: أفتح من لون الثيم نفسه، ومش ممكن تبقى أغمق منه أبداً.
-       كل درجة = لون الثيم + فتح (l + خطوة)، يعني أفتح منه دايماً.
-       --theme-step: حجم الخطوة بين الدرجات (كبّره = فرق أوضح بين التلات درجات).
-       --theme-lmin: أقل فتح مسموح بيه للدرجة الأولى، عشان لو الثيم غامق/ملوّن النص الغامق يفضل مقروء.
-       الدرجات بتتقفل عند 0.97 / 0.98 / 0.99 عشان ما تبقاش أبيض صافي. */
-    --theme-step: 0.02;
-    --theme-lmin: 0.80;
-    --theme-cmin: 0.035;   /* أقل لونية: الثيم الرمادي/الفاتح جداً ياخد لمسة لون خفيفة */
-    --theme-t1: oklch(from var(--theme-base)
-      min(0.97, max(calc(l + var(--theme-step)), var(--theme-lmin)))
-      clamp(var(--theme-cmin), calc(c * 1.3), 0.12) h);
-    --theme-t2: oklch(from var(--theme-base)
-      min(0.98, max(calc(l + 2 * var(--theme-step)), calc(var(--theme-lmin) + var(--theme-step))))
-      clamp(var(--theme-cmin), calc(c * 1.2), 0.10) h);
-    --theme-t3: oklch(from var(--theme-base)
-      min(0.99, max(calc(l + 3 * var(--theme-step)), calc(var(--theme-lmin) + 2 * var(--theme-step))))
-      clamp(var(--theme-cmin), calc(c * 1.1), 0.08) h);
+    /* تلات درجات فاتحة من اللون المميز للثيم (--accent-src تحت) */
+    --theme-t1: oklch(from var(--accent-src) 0.975 clamp(0, calc(c * 0.15), 0.025) h);
+    --theme-t2: oklch(from var(--accent-src) 0.945 clamp(0, calc(c * 0.4), 0.06) h);
+    --theme-t3: oklch(from var(--accent-src) 0.915 clamp(0, calc(c * 0.6), 0.09) h);
+
+    /* اللون المميز للثيم (خط التاب النشط)، ولو مش موجود بنرجع للون الإطار.
+       في Sun مثلاً الإطار كريمي باهت، واللون ده هو الأصفر */
+    --accent-src: var(--lwt-tab-line-color, var(--theme-base));
+
+    /* الحدود حوالين الـ url: نفس اللون المميز بس أغمق عشان تبان على الفاتح */
+    --url-ring-grad: linear-gradient(90deg,
+      oklch(from var(--accent-src) 0.55 clamp(0, calc(c * 1.5), 0.17) h),
+      oklch(from var(--accent-src) 0.65 clamp(0, calc(c * 1.5), 0.17) h),
+      oklch(from var(--accent-src) 0.74 clamp(0, calc(c * 1.5), 0.17) h));
 
     --bar-grad: linear-gradient(90deg,
       color-mix(in srgb, var(--theme-t1) var(--theme-alpha), transparent),
@@ -656,71 +666,102 @@ panel-list {
       color-mix(in srgb, var(--theme-t3) var(--theme-alpha), transparent));
 
     --glass-grad: var(--bar-grad);
-    --panel-grad: var(--bar-grad);   /* القائمة اليمين */
+    --panel-grad: var(--bar-grad);   /* القائمة اليمين وباقي القوائم */
 
-    /* حدود القوائم والقائمة اليمين: درجة أغمق من نفس لون خلفيتها (تدرج الثيم)
-       --menu-border-dark: كل ما كبّرته الحدود بتبقى أغمق (النسبة المخلوطة بالأسود) */
-    --menu-border-dark: 38%;
+    /* حدود القوائم: اللون المميز للثيم مخلوط بشوية أسود */
+    --menu-border-dark: 20%;
     --menu-border: color-mix(in srgb,
-      color-mix(in srgb, var(--theme-t2), black var(--menu-border-dark)) 85%,
+      color-mix(in srgb, var(--accent-src), black var(--menu-border-dark)) 70%,
       transparent);
   }
 }
 
 
 /* ==========================================================
-   الداكن: تدرج الشريط وقائمته والقائمة اليمين من لون الثيم (3 درجات)
-   لو الثيم أسود/رمادي (مفيش لون حقيقي فيه) الطبقة دي بتختفي لوحدها
-   وبيظهر تحتها التدرج القديم بالظبط (c1 / c2 / c3).
+   الداكن:
+   - الثيمين المستثنيين (blue falling snow + purple starfield): التدرج الافتراضي
+     بنفسجي ← أحمر ← تيل زي ما هو بالظبط على الشريط وقائمته (من غير تغميق)،
+     وباقي القوائم (الهمبرغر وغيرها) نفس التدرج بس أغمق شوية صغيرة
+   - باقي الثيمات الغامقة: تدرج من درجات لون الثيم نفسه بس أغمق شوية،
+     على الشريط وقائمته وباقي القوائم (من غير ألوان افتراضية)
+   - التمييز بين الاتنين بيتم بسطوع ولونية لون الثيم (مش بالاسم، لأن الـ CSS مبيشوفش الأسماء):
+     غامق جداً وقليل اللون = مستثنى
    (في آخر الملف عشان يغلب اللي فوق)
    ========================================================== */
 @media (prefers-color-scheme: dark) {
   :root {
     --theme-base: var(--lwt-accent-color, #000);
-    --theme-max-alpha: 0.6;
+    --theme-max-alpha: 0.70;     /* شفافية تدرج الثيم (قلّلها = أشفّ) */
 
-    /* التطابق مع الثيمين: 1 = نفس اللون بالظبط، 0 = لون مختلف.
-       قيمة 0.05 هي المسامحة: كبّرها لو اللون الفعلي مختلف شوية، وصغّرها لو بيلقط ثيمات تانية. */
-    /* purple starfield: #020412 */
-    --match-a: clamp(0, 1 - (abs(l - 0.115) + abs(c - 0.036) * 2) / 0.05, 1);
-    /* blue snow falling: #000000 */
+    /* التعرّف على المستثنيين: 1 = مستثنى، 0 = ثيم عادي.
+       a) غامق جداً وقليل اللون (purple starfield #020412): سطوع أقل من 0.17 ولونية أقل من 0.06
+       b) أسود صافي (blue falling snow)
+       ملاحظة: l و c هنا مش بتتحسب لوحدها، بتتحسب جوه oklch(from ...) تحت */
+    --match-a: clamp(0, min((0.20 - l) / 0.03, (0.08 - c) / 0.02), 1);
     --match-b: clamp(0, 1 - (abs(l) + abs(c) * 2) / 0.05, 1);
+    --excl: max(var(--match-a), var(--match-b));
 
-    /* شفافية طبقة الثيم: صفر لو متطابق (يظهر التدرج القديم بس)، وإلا 0.80 */
-    --theme-alpha-dark: calc((1 - max(var(--match-a), var(--match-b))) * var(--theme-max-alpha));
+    /* شفافية طبقة الثيم: صفر لو مستثنى */
+    --theme-alpha-dark: calc((1 - var(--excl)) * var(--theme-max-alpha));
 
-    --theme-d1: oklch(from var(--theme-base) clamp(0.20, calc(l + 0.04), 0.36) calc(c * 1.2) h / var(--theme-alpha-dark));
-    --theme-d2: oklch(from var(--theme-base) clamp(0.26, calc(l + 0.10), 0.44) calc(c * 1.3) h / var(--theme-alpha-dark));
-    --theme-d3: oklch(from var(--theme-base) clamp(0.32, calc(l + 0.16), 0.52) calc(c * 1.4) h / var(--theme-alpha-dark));
+    /* درجات الثيم الغامقة: أغمق شوية من لون الثيم نفسه (نفس درجة اللون) */
+    --dark-k1: 0.95;     /* كبّر الأرقام دي لو عايز التدرج أفتح */
+    --dark-k2: 1.10;
+    --dark-k3: 1.20;
+    --theme-d1: oklch(from var(--theme-base)
+      clamp(0.18, calc(l * var(--dark-k1) + 0.04), 0.48) calc(c * 1.25) h / var(--theme-alpha-dark));
+    --theme-d2: oklch(from var(--theme-base)
+      clamp(0.23, calc(l * var(--dark-k2) + 0.06), 0.53) calc(c * 1.35) h / var(--theme-alpha-dark));
+    --theme-d3: oklch(from var(--theme-base)
+      clamp(0.28, calc(l * var(--dark-k3) + 0.08), 0.58) calc(c * 1.45) h / var(--theme-alpha-dark));
 
     --theme-layer: linear-gradient(90deg, var(--theme-d1), var(--theme-d2), var(--theme-d3));
 
-    --bar-grad: var(--theme-layer),
+    /* التدرج الافتراضي (c1/c2/c3) للمستثنيين بس: شفافيته = 0 في الثيمات العادية.
+       نفس ألوان --c1/--c2/--c3 بالظبط بس oklch عشان الشفافية تتحكم فيها المطابقة:
+       c1 = 0.256 0.0729 294.5 ، c2 = 0.3054 0.0706 356.4 ، c3 = 0.3049 0.0428 220.2 */
+    --old-layer: linear-gradient(in srgb 90deg,
+      oklch(from var(--theme-base) 0.256 0.0729 294.5 / calc(var(--excl) * var(--a-bar))),
+      oklch(from var(--theme-base) 0.3054 0.0706 356.4 / calc(var(--excl) * var(--a-bar))),
+      oklch(from var(--theme-base) 0.3049 0.0428 220.2 / calc(var(--excl) * var(--a-bar))));
+
+    /* الحدود حوالين الـ url: نفس ألوان تدرج الشريط بس أفتح عشان تبان.
+       الطبقة الأولى للثيمات العادية، والتانية للمستثنيين (بنفسجي ← أحمر ← تيل) */
+    --url-ring-grad:
       linear-gradient(90deg,
-        rgba(var(--c1), var(--a-bar)),
-        rgba(var(--c2), var(--a-bar)),
-        rgba(var(--c3), var(--a-bar)));
+        oklch(from var(--theme-base) clamp(0.48, calc(l + 0.22), 0.72) calc(c * 1.4) h / calc(1 - var(--excl))),
+        oklch(from var(--theme-base) clamp(0.56, calc(l + 0.30), 0.78) calc(c * 1.5) h / calc(1 - var(--excl))),
+        oklch(from var(--theme-base) clamp(0.64, calc(l + 0.38), 0.84) calc(c * 1.6) h / calc(1 - var(--excl)))),
+      linear-gradient(in srgb 90deg,
+        oklch(from var(--theme-base) 0.58 0.15 294.5 / var(--excl)),
+        oklch(from var(--theme-base) 0.62 0.13 356.4 / var(--excl)),
+        oklch(from var(--theme-base) 0.67 0.09 213 / var(--excl)));
 
-    --menu-dim: 0.30;
-    --menu-dim-layer: linear-gradient(rgba(0, 0, 0, var(--menu-dim)), rgba(0, 0, 0, var(--menu-dim)));
+    /* الشريط وقائمته: من غير أي تغميق (المستثنيين زي ما هم بالظبط) */
+    --bar-grad: var(--theme-layer), var(--old-layer);
 
-    --menu-grad: var(--theme-layer),
-      var(--menu-dim-layer),
-      linear-gradient(90deg,
-        rgba(var(--c1), var(--a-panel)),
-        rgba(var(--c2), var(--a-panel)),
-        rgba(var(--c3), var(--a-panel)));
+    /* تعتيم باقي القوائم (الهمبرغر وغيرها) بس: شوية صغيرة. كبّر الرقم لو عايزها أغمق */
+    --menu-dim: 0.45;
+    --menu-dim-color: oklch(from var(--theme-base) 0 0 0 / calc(var(--excl) * var(--menu-dim)));
+    --menu-dim-layer: linear-gradient(var(--menu-dim-color), var(--menu-dim-color));
 
-    --glass-grad: var(--menu-grad);
+    /* الشريط الصغير تحت قائمة الـ url: زي ما هو بالظبط (تعتيم 0.30 مستقل عن تعتيم القوائم) */
+    --glass-dim: 0.30;
+    --glass-dim-color: oklch(from var(--theme-base) 0 0 0 / calc(var(--excl) * var(--glass-dim)));
+    --glass-dim-layer: linear-gradient(var(--glass-dim-color), var(--glass-dim-color));
+    --glass-grad: var(--theme-layer), var(--glass-dim-layer), var(--old-layer);
+
+    /* باقي القوائم والـ panels: نفس تدرج الشريط + تعتيم صغير فوقه
+       (المستثنيين: نفس التدرج الافتراضي، الباقي: تدرج الثيم) */
+    --menu-grad: var(--menu-dim-layer), var(--theme-layer), var(--old-layer);
     --panel-grad: var(--menu-grad);
 
-    --menu-border-dark: 20%;
-    --menu-border-alpha: 85%;
-    --menu-border: color-mix(in srgb,
-      color-mix(in srgb,
-        color-mix(in srgb, var(--theme-d2) 55%, rgb(var(--c2))),
-        black var(--menu-border-dark)) var(--menu-border-alpha),
-      transparent);
+    /* حدود القوائم: مستثنى = لون التدرج الافتراضي (c2)، باقي الثيمات = من لون الثيم */
+    --menu-border: oklch(from var(--theme-base)
+      calc((l * 0.85 + 0.08) * (1 - var(--excl)) + 0.3054 * var(--excl))
+      calc((c * 1.3) * (1 - var(--excl)) + 0.0706 * var(--excl))
+      calc(h * (1 - var(--excl)) + 356.4 * var(--excl))
+      / 0.60);
   }
 }
 
