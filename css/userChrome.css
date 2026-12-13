@@ -43,7 +43,7 @@
   --c3: 18, 52, 62;      /* تيل غامق */
 
   --a-tab: 0.20;         /* شفافية التاب النشط (أقل = أشفّ) */
-  --a-bar: 0.75;         /* شفافية شريط العنوان وقائمته */
+  --a-bar: 0.85;         /* شفافية شريط العنوان وقائمته */
   --a-panel: var(--a-bar);   /* القوائم والـ panels: نفس شفافية الشريط وقائمته بالظبط (الفاتح بيستخدم --a-light) */
   --a-menu: 0;          /* طبقة اللون الأساسي تحت تدرج القوائم: 0 = من غير طبقة، التدرج بس زي قائمة الـ url */
 
@@ -691,15 +691,15 @@ panel-list {
 @media (prefers-color-scheme: dark) {
   :root {
     --theme-base: var(--lwt-accent-color, #000);
-    --theme-max-alpha: 0.75;     /* شفافية تدرج الثيم (قلّلها = أشفّ) */
+    --theme-max-alpha: 0.85;     /* شفافية تدرج الثيم (قلّلها = أشفّ) */
 
     /* التعرّف على المستثنيين: 1 = مستثنى، 0 = ثيم عادي.
        a) غامق جداً وقليل اللون (purple starfield #020412): سطوع أقل من 0.17 ولونية أقل من 0.045
        b) أسود صافي (blue falling snow)
        ملاحظة: l و c هنا مش بتتحسب لوحدها، بتتحسب جوه oklch(from ...) تحت */
-    --match-a: clamp(0, min((0.20 - l) / 0.03, (0.055 - c) / 0.01), 1);
+    --match-a: clamp(0, min((l - 0.09) / 0.01, (0.20 - l) / 0.03, (0.055 - c) / 0.01), 1);
     --match-b: clamp(0, 1 - (abs(l) + abs(c) * 2) / 0.05, 1);
-    --excl: max(var(--match-a), var(--match-b));
+    --excl: var(--match-a);     /* الأسود الصافي (زي rgb(0,0,5)) بياخد تدرج من لونه مش الافتراضي */
 
     /* شفافية طبقة الثيم: صفر لو مستثنى */
     /* لو لون النافذة المكتوب فاتح والوضع داكن، يبقى شكل الثيم جاي من صورة واللون ده مش معبّر:
@@ -711,12 +711,28 @@ panel-list {
     --dark-k1: 0.95;     /* كبّر الأرقام دي لو عايز التدرج أفتح */
     --dark-k2: 1.10;
     --dark-k3: 1.20;
+
+    /* الثيم اللي لونه rgb(0,0,5) بس (nb = 1 لو هو، 0 لأي ثيم تاني): تدرج "فحمي بلمسة بنفسجي"
+       #17151b ← #1b1a20 ← #242330  (بصيغة oklch: L / C / H)
+       لو عايزه أفتح أو أغمق: غيّر أرقام L (السطوع) في --nb-L1/2/3 */
+    --nb: clamp(0, (0.05 - (abs(l - 0.0519) + abs(c - 0.036) * 2)) / 0.02, 1);
+    --nb-L1: 0.31;     --nb-C1: 0.0122;  --nb-H1: 300.5;
+    --nb-L2: 0.325;  --nb-C2: 0.0117;  --nb-H2: 293.1;
+    --nb-L3: 0.36;  --nb-C3: 0.0241;  --nb-H3: 288.1;
+    /* طبقة سودا اختيارية فوق التدرج للثيم ده (0 = مفيش) */
+    --nb-dim: 0;
+    --nb-dim-color: oklch(from var(--theme-base) 0 0 0 / calc(var(--nb) * var(--nb-dim)));
+    --nb-dim-layer: linear-gradient(var(--nb-dim-color), var(--nb-dim-color));
+
     --theme-d1: oklch(from var(--theme-base)
-      clamp(0.18, calc(l * var(--dark-k1) + 0.04), 0.48) calc(c * 1.25) h / var(--theme-alpha-dark));
+      calc(clamp(0.21, calc(l * var(--dark-k1) + 0.07), 0.51) * (1 - var(--nb)) + var(--nb-L1) * var(--nb))
+      calc(c * 1.25 * (1 - var(--nb)) + var(--nb-C1) * var(--nb)) calc(h * (1 - var(--nb)) + var(--nb-H1) * var(--nb)) / var(--theme-alpha-dark));
     --theme-d2: oklch(from var(--theme-base)
-      clamp(0.23, calc(l * var(--dark-k2) + 0.06), 0.53) calc(c * 1.35) h / var(--theme-alpha-dark));
+      calc(clamp(0.26, calc(l * var(--dark-k2) + 0.09), 0.56) * (1 - var(--nb)) + var(--nb-L2) * var(--nb))
+      calc(c * 1.35 * (1 - var(--nb)) + var(--nb-C2) * var(--nb)) calc(h * (1 - var(--nb)) + var(--nb-H2) * var(--nb)) / var(--theme-alpha-dark));
     --theme-d3: oklch(from var(--theme-base)
-      clamp(0.28, calc(l * var(--dark-k3) + 0.08), 0.58) calc(c * 1.45) h / var(--theme-alpha-dark));
+      calc(clamp(0.31, calc(l * var(--dark-k3) + 0.11), 0.61) * (1 - var(--nb)) + var(--nb-L3) * var(--nb))
+      calc(c * 1.45 * (1 - var(--nb)) + var(--nb-C3) * var(--nb)) calc(h * (1 - var(--nb)) + var(--nb-H3) * var(--nb)) / var(--theme-alpha-dark));
 
     --theme-layer: linear-gradient(90deg, var(--theme-d1), var(--theme-d2), var(--theme-d3));
 
@@ -724,9 +740,9 @@ panel-list {
        نفس ألوان --c1/--c2/--c3 بالظبط بس oklch عشان الشفافية تتحكم فيها المطابقة:
        c1 = 0.256 0.0729 294.5 ، c2 = 0.3054 0.0706 356.4 ، c3 = 0.3049 0.0428 220.2 */
     --old-layer: linear-gradient(in srgb 90deg,
-      oklch(from var(--theme-base) 0.256 0.0729 294.5 / calc(var(--excl) * var(--a-bar))),
-      oklch(from var(--theme-base) 0.3054 0.0706 356.4 / calc(var(--excl) * var(--a-bar))),
-      oklch(from var(--theme-base) 0.3049 0.0428 220.2 / calc(var(--excl) * var(--a-bar))));
+      oklch(from var(--theme-base) 0.286 0.0729 294.5 / calc(var(--excl) * var(--a-bar))),
+      oklch(from var(--theme-base) 0.335 0.0706 356.4 / calc(var(--excl) * var(--a-bar))),
+      oklch(from var(--theme-base) 0.335 0.0428 220.2 / calc(var(--excl) * var(--a-bar))));
 
     /* الحدود حوالين الـ url: نفس ألوان تدرج الشريط بس أفتح عشان تبان.
        الطبقة الأولى للثيمات العادية، والتانية للمستثنيين (بنفسجي ← أحمر ← تيل) */
@@ -741,7 +757,7 @@ panel-list {
         oklch(from var(--theme-base) 0.67 0.09 213 / var(--excl)));
 
     /* الشريط وقائمته: من غير أي تغميق (المستثنيين زي ما هم بالظبط) */
-    --bar-grad: var(--theme-layer), var(--old-layer), var(--lwt-additional-images, none);
+    --bar-grad: var(--nb-dim-layer), var(--theme-layer), var(--old-layer), var(--lwt-additional-images, none);
 
     /* تعتيم باقي القوائم (الهمبرغر وغيرها) بس: شوية صغيرة. كبّر الرقم لو عايزها أغمق */
     --menu-dim: 0.60;
@@ -752,11 +768,11 @@ panel-list {
     --glass-dim: 0.30;
     --glass-dim-color: oklch(from var(--theme-base) 0 0 0 / calc(var(--excl) * var(--glass-dim)));
     --glass-dim-layer: linear-gradient(var(--glass-dim-color), var(--glass-dim-color));
-    --glass-grad: var(--theme-layer), var(--glass-dim-layer), var(--old-layer), var(--lwt-additional-images, none);
+    --glass-grad: var(--nb-dim-layer), var(--theme-layer), var(--glass-dim-layer), var(--old-layer), var(--lwt-additional-images, none);
 
     /* باقي القوائم والـ panels: نفس تدرج الشريط + تعتيم صغير فوقه
        (المستثنيين: نفس التدرج الافتراضي، الباقي: تدرج الثيم) */
-    --menu-grad: var(--menu-dim-layer), var(--theme-layer), var(--old-layer), var(--lwt-additional-images, none);
+    --menu-grad: var(--menu-dim-layer), var(--nb-dim-layer), var(--theme-layer), var(--old-layer), var(--lwt-additional-images, none);
     --panel-grad: var(--menu-grad);
 
     /* حدود القوائم: مستثنى = لون التدرج الافتراضي (c2)، باقي الثيمات = من لون الثيم */
@@ -914,4 +930,55 @@ panel-list {
 :root:-moz-window-inactive .titlebar-button:hover {
   background-color: #5a5a5a !important;
   opacity: 0.85;
+}
+
+/* ==========================================================
+   قائمة شريط العنوان: لون الكتابة = لون كتابة الثيم
+   (الصف المحدد أو اللي تحت الماوس سايبينه زي ما هو عشان يفضل مقروء)
+   ========================================================== */
+#urlbar {
+  /* لون كتابة الثيم: نفس لون كتابة التاب النشط وأيقونات الشريط (هو الأصفر في الثيم ده)،
+     وبعدين الألوان العامة للثيم كاحتياطي. أول متغير موجود هو اللي بيتاخد. */
+  --urlbar-theme-text: var(--tab-selected-textcolor,
+    var(--lwt-tab-text,
+      var(--toolbarbutton-icon-fill,
+        var(--toolbar-color,
+          var(--lwt-text-color,
+            var(--toolbar-field-text-color-focus,
+              var(--toolbar-field-text-color, var(--toolbar-text-color))))))));
+}
+
+#urlbar[open] #urlbar-input,
+#urlbar[open] .urlbarView-row:not([selected]):not(:hover),
+#urlbar[open] .urlbarView-row:not([selected]):not(:hover) :is(
+  .urlbarView-row-inner,
+  .urlbarView-no-wrap,
+  .urlbarView-secondary,
+  .urlbarView-title,
+  .urlbarView-title strong,
+  .urlbarView-url,
+  .urlbarView-url strong,
+  .urlbarView-action,
+  .urlbarView-tags,
+  .urlbarView-title-separator
+),
+#urlbar[open] .urlbarView-row:not([selected]):not(:hover) .urlbarView-title-separator::before,
+#urlbar[open] .urlbarView-row[label]::before {
+  color: var(--urlbar-theme-text) !important;
+}
+
+/* ==========================================================
+   من غير حدود على القوائم والـ panels (لو عايزها ترجع امسح البلوك ده)
+   ========================================================== */
+:root, menupopup, panel, panelview, #appMenu-popup {
+  --menu-border: transparent !important;
+  --arrowpanel-border-color: transparent !important;
+  --panel-border-color: transparent !important;
+}
+panel::part(content),
+menupopup::part(content),
+.panel-arrowcontent {
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
