@@ -43,7 +43,7 @@
   --c3: 18, 52, 62;      /* تيل غامق */
 
   --a-tab: 0.20;         /* شفافية التاب النشط (أقل = أشفّ) */
-  --a-bar: 0.85;         /* شفافية شريط العنوان وقائمته */
+  --a-bar: 0.75;         /* شفافية شريط العنوان وقائمته */
   --a-panel: var(--a-bar);   /* القوائم والـ panels: نفس شفافية الشريط وقائمته بالظبط (الفاتح بيستخدم --a-light) */
   --a-menu: 0;          /* طبقة اللون الأساسي تحت تدرج القوائم: 0 = من غير طبقة، التدرج بس زي قائمة الـ url */
 
@@ -691,18 +691,21 @@ panel-list {
 @media (prefers-color-scheme: dark) {
   :root {
     --theme-base: var(--lwt-accent-color, #000);
-    --theme-max-alpha: 0.70;     /* شفافية تدرج الثيم (قلّلها = أشفّ) */
+    --theme-max-alpha: 0.75;     /* شفافية تدرج الثيم (قلّلها = أشفّ) */
 
     /* التعرّف على المستثنيين: 1 = مستثنى، 0 = ثيم عادي.
-       a) غامق جداً وقليل اللون (purple starfield #020412): سطوع أقل من 0.17 ولونية أقل من 0.06
+       a) غامق جداً وقليل اللون (purple starfield #020412): سطوع أقل من 0.17 ولونية أقل من 0.045
        b) أسود صافي (blue falling snow)
        ملاحظة: l و c هنا مش بتتحسب لوحدها، بتتحسب جوه oklch(from ...) تحت */
-    --match-a: clamp(0, min((0.20 - l) / 0.03, (0.08 - c) / 0.02), 1);
+    --match-a: clamp(0, min((0.20 - l) / 0.03, (0.055 - c) / 0.01), 1);
     --match-b: clamp(0, 1 - (abs(l) + abs(c) * 2) / 0.05, 1);
     --excl: max(var(--match-a), var(--match-b));
 
     /* شفافية طبقة الثيم: صفر لو مستثنى */
-    --theme-alpha-dark: calc((1 - var(--excl)) * var(--theme-max-alpha));
+    /* لو لون النافذة المكتوب فاتح والوضع داكن، يبقى شكل الثيم جاي من صورة واللون ده مش معبّر:
+       1 = نشيل تدرج اللون ونسيب صورة الثيم تبان */
+    --img-theme: clamp(0, (l - 0.55) * 20, 1);
+    --theme-alpha-dark: calc((1 - var(--excl)) * (1 - var(--img-theme)) * var(--theme-max-alpha));
 
     /* درجات الثيم الغامقة: أغمق شوية من لون الثيم نفسه (نفس درجة اللون) */
     --dark-k1: 0.95;     /* كبّر الأرقام دي لو عايز التدرج أفتح */
@@ -738,7 +741,7 @@ panel-list {
         oklch(from var(--theme-base) 0.67 0.09 213 / var(--excl)));
 
     /* الشريط وقائمته: من غير أي تغميق (المستثنيين زي ما هم بالظبط) */
-    --bar-grad: var(--theme-layer), var(--old-layer);
+    --bar-grad: var(--theme-layer), var(--old-layer), var(--lwt-additional-images, none);
 
     /* تعتيم باقي القوائم (الهمبرغر وغيرها) بس: شوية صغيرة. كبّر الرقم لو عايزها أغمق */
     --menu-dim: 0.60;
@@ -749,11 +752,11 @@ panel-list {
     --glass-dim: 0.30;
     --glass-dim-color: oklch(from var(--theme-base) 0 0 0 / calc(var(--excl) * var(--glass-dim)));
     --glass-dim-layer: linear-gradient(var(--glass-dim-color), var(--glass-dim-color));
-    --glass-grad: var(--theme-layer), var(--glass-dim-layer), var(--old-layer);
+    --glass-grad: var(--theme-layer), var(--glass-dim-layer), var(--old-layer), var(--lwt-additional-images, none);
 
     /* باقي القوائم والـ panels: نفس تدرج الشريط + تعتيم صغير فوقه
        (المستثنيين: نفس التدرج الافتراضي، الباقي: تدرج الثيم) */
-    --menu-grad: var(--menu-dim-layer), var(--theme-layer), var(--old-layer);
+    --menu-grad: var(--menu-dim-layer), var(--theme-layer), var(--old-layer), var(--lwt-additional-images, none);
     --panel-grad: var(--menu-grad);
 
     /* حدود القوائم: مستثنى = لون التدرج الافتراضي (c2)، باقي الثيمات = من لون الثيم */
