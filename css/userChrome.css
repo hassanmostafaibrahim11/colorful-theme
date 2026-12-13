@@ -705,7 +705,7 @@ panel-list {
     /* لو لون النافذة المكتوب فاتح والوضع داكن، يبقى شكل الثيم جاي من صورة واللون ده مش معبّر:
        1 = نشيل تدرج اللون ونسيب صورة الثيم تبان */
     --img-theme: clamp(0, (l - 0.55) * 20, 1);
-    --theme-alpha-dark: calc((1 - var(--excl)) * (1 - var(--img-theme)) * var(--theme-max-alpha));
+    --theme-alpha-dark: calc((1 - var(--excl)) * (1 - var(--img-theme)) * (1 - var(--pv)) * var(--theme-max-alpha));
 
     /* درجات الثيم الغامقة: أغمق شوية من لون الثيم نفسه (نفس درجة اللون) */
     --dark-k1: 0.95;     /* كبّر الأرقام دي لو عايز التدرج أفتح */
@@ -736,17 +736,29 @@ panel-list {
 
     --theme-layer: linear-gradient(90deg, var(--theme-d1), var(--theme-d2), var(--theme-d3));
 
+    /* ثيم لون نافذته المكتوب كحلي rgb(14,41,65) بس اللي ظاهر بنفسجي (من الصورة، حوالي #1f0444):
+       pv = 1 للثيم ده بس، 0 لأي ثيم تاني */
+    --pv: clamp(0, (0.02 - (abs(l - 0.273) + abs(c - 0.055) * 2)) / 0.005, 1);
+    --pv-layer: linear-gradient(90deg,
+      oklch(from var(--theme-base) 0.25 0.105 293 / calc(var(--pv) * var(--theme-max-alpha))),
+      oklch(from var(--theme-base) 0.30 0.110 296 / calc(var(--pv) * var(--theme-max-alpha))),
+      oklch(from var(--theme-base) 0.35 0.115 300 / calc(var(--pv) * var(--theme-max-alpha))));
+
     /* التدرج الافتراضي (c1/c2/c3) للمستثنيين بس: شفافيته = 0 في الثيمات العادية.
        نفس ألوان --c1/--c2/--c3 بالظبط بس oklch عشان الشفافية تتحكم فيها المطابقة:
        c1 = 0.256 0.0729 294.5 ، c2 = 0.3054 0.0706 356.4 ، c3 = 0.3049 0.0428 220.2 */
     --old-layer: linear-gradient(in srgb 90deg,
-      oklch(from var(--theme-base) 0.286 0.0729 294.5 / calc(var(--excl) * var(--a-bar))),
-      oklch(from var(--theme-base) 0.335 0.0706 356.4 / calc(var(--excl) * var(--a-bar))),
-      oklch(from var(--theme-base) 0.335 0.0428 220.2 / calc(var(--excl) * var(--a-bar))));
+      oklch(from var(--theme-base) 0.245 0.0729 294.5 / calc(var(--excl) * var(--a-bar))),
+      oklch(from var(--theme-base) 0.29 0.0706 356.4 / calc(var(--excl) * var(--a-bar))),
+      oklch(from var(--theme-base) 0.285 0.0428 220.2 / calc(var(--excl) * var(--a-bar))));
 
     /* الحدود حوالين الـ url: نفس ألوان تدرج الشريط بس أفتح عشان تبان.
        الطبقة الأولى للثيمات العادية، والتانية للمستثنيين (بنفسجي ← أحمر ← تيل) */
+    --pv-ring: linear-gradient(90deg,
+      oklch(from var(--theme-base) 0.52 0.15 293 / var(--pv)),
+      oklch(from var(--theme-base) 0.68 0.14 300 / var(--pv)));
     --url-ring-grad:
+      var(--pv-ring),
       linear-gradient(90deg,
         oklch(from var(--theme-base) clamp(0.48, calc(l + 0.22), 0.72) calc(c * 1.4) h / calc(1 - var(--excl))),
         oklch(from var(--theme-base) clamp(0.56, calc(l + 0.30), 0.78) calc(c * 1.5) h / calc(1 - var(--excl))),
@@ -757,7 +769,7 @@ panel-list {
         oklch(from var(--theme-base) 0.67 0.09 213 / var(--excl)));
 
     /* الشريط وقائمته: من غير أي تغميق (المستثنيين زي ما هم بالظبط) */
-    --bar-grad: var(--nb-dim-layer), var(--theme-layer), var(--old-layer), var(--lwt-additional-images, none);
+    --bar-grad: var(--nb-dim-layer), var(--pv-layer), var(--theme-layer), var(--old-layer), var(--lwt-additional-images, none);
 
     /* تعتيم باقي القوائم (الهمبرغر وغيرها) بس: شوية صغيرة. كبّر الرقم لو عايزها أغمق */
     --menu-dim: 0.60;
@@ -768,11 +780,11 @@ panel-list {
     --glass-dim: 0.30;
     --glass-dim-color: oklch(from var(--theme-base) 0 0 0 / calc(var(--excl) * var(--glass-dim)));
     --glass-dim-layer: linear-gradient(var(--glass-dim-color), var(--glass-dim-color));
-    --glass-grad: var(--nb-dim-layer), var(--theme-layer), var(--glass-dim-layer), var(--old-layer), var(--lwt-additional-images, none);
+    --glass-grad: var(--nb-dim-layer), var(--pv-layer), var(--theme-layer), var(--glass-dim-layer), var(--old-layer), var(--lwt-additional-images, none);
 
     /* باقي القوائم والـ panels: نفس تدرج الشريط + تعتيم صغير فوقه
        (المستثنيين: نفس التدرج الافتراضي، الباقي: تدرج الثيم) */
-    --menu-grad: var(--menu-dim-layer), var(--nb-dim-layer), var(--theme-layer), var(--old-layer), var(--lwt-additional-images, none);
+    --menu-grad: var(--menu-dim-layer), var(--nb-dim-layer), var(--pv-layer), var(--theme-layer), var(--old-layer), var(--lwt-additional-images, none);
     --panel-grad: var(--menu-grad);
 
     /* حدود القوائم: مستثنى = لون التدرج الافتراضي (c2)، باقي الثيمات = من لون الثيم */
