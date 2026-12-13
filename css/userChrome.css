@@ -741,7 +741,7 @@ panel-list {
     --bar-grad: var(--theme-layer), var(--old-layer);
 
     /* تعتيم باقي القوائم (الهمبرغر وغيرها) بس: شوية صغيرة. كبّر الرقم لو عايزها أغمق */
-    --menu-dim: 0.45;
+    --menu-dim: 0.60;
     --menu-dim-color: oklch(from var(--theme-base) 0 0 0 / calc(var(--excl) * var(--menu-dim)));
     --menu-dim-layer: linear-gradient(var(--menu-dim-color), var(--menu-dim-color));
 
