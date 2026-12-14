@@ -641,7 +641,7 @@ panel-list {
        (جرّب --toolbar-bgcolor أو --toolbar-field-background-color) */
     --theme-base: var(--lwt-accent-color, #e8e6f0);
 
-    --theme-alpha: 85%;       /* شفافية الشريط وقائمته في الفاتح: قلّلها = أشفّ ، 100% = معتم */
+    --theme-alpha: 0.95;       /* شفافية الشريط وقائمته في الفاتح: قلّلها = أشفّ ، 1 = معتم */
     --theme-cmin: 0;          /* أقل لونية: 0 = الثيم الرمادي/الأبيض ياخد تدرج رمادي من غير لون غريب */
     --theme-hue-shift: 0;     /* إزاحة بسيطة في درجة اللون بين الأطراف (جرّب 12 لو عايز تباين لوني أكتر) */
 
@@ -660,13 +660,51 @@ panel-list {
       oklch(from var(--accent-src) 0.65 clamp(0, calc(c * 1.5), 0.17) h),
       oklch(from var(--accent-src) 0.74 clamp(0, calc(c * 1.5), 0.17) h));
 
+    /* ثيم Space Dream: بيتعرف من لون خط التاب بتاعه rgb(140,89,87). sd = 1 ليه، 0 لأي ثيم تاني.
+       تدرجه: وردي فاتح #fdf2f0 ← #f9e3e5 ← #f0d6e7 */
+    --sd: clamp(0, (0.02 - (abs(l - 0.5198) + abs(c - 0.068) * 2 + abs(h - 22.1) / 1000)) / 0.005, 1);
+    --sd-alpha: 0.98;   /* شفافية شريط العنوان وقائمته في الثيم ده */
+
     --bar-grad: linear-gradient(90deg,
-      color-mix(in srgb, var(--theme-t1) var(--theme-alpha), transparent),
-      color-mix(in srgb, var(--theme-t2) var(--theme-alpha), transparent),
-      color-mix(in srgb, var(--theme-t3) var(--theme-alpha), transparent));
+      oklch(from var(--accent-src)
+        calc(0.975 * (1 - var(--sd)) + 0.9692 * var(--sd))
+        calc(clamp(0, calc(c * 0.15), 0.025) * (1 - var(--sd)) + 0.0122 * var(--sd))
+        calc(h * (1 - var(--sd)) + 29.9 * var(--sd))
+        / calc(var(--theme-alpha) * (1 - var(--sd)) + var(--sd-alpha) * var(--sd))),
+      oklch(from var(--accent-src)
+        calc(0.945 * (1 - var(--sd)) + 0.9341 * var(--sd))
+        calc(clamp(0, calc(c * 0.4), 0.06) * (1 - var(--sd)) + 0.0243 * var(--sd))
+        calc(h * (1 - var(--sd)) + 11.3 * var(--sd))
+        / calc(var(--theme-alpha) * (1 - var(--sd)) + var(--sd-alpha) * var(--sd))),
+      oklch(from var(--accent-src)
+        calc(0.915 * (1 - var(--sd)) + 0.9024 * var(--sd))
+        calc(clamp(0, calc(c * 0.6), 0.09) * (1 - var(--sd)) + 0.0364 * var(--sd))
+        calc(h * (1 - var(--sd)) + 338.6 * var(--sd))
+        / calc(var(--theme-alpha) * (1 - var(--sd)) + var(--sd-alpha) * var(--sd))));
 
     --glass-grad: var(--bar-grad);
-    --panel-grad: var(--bar-grad);   /* القائمة اليمين وباقي القوائم */
+    /* القوائم والـ panels في الفاتح (الهمبرغر، نافذة تثبيت الإضافة، القوائم السياقية...):
+       تدرج الثيم فوق لون معتم من الثيم نفسه (عشان القائمة ما تبقاش شفافة وكلام الصفحة يبان من ورا).
+       من غير صورة/أنيميشن الثيم في الفاتح. */
+    --panel-alpha: 0.05;                     /* شفافية القوائم في ثيم Space Dream بس */
+--panel-alpha-other: var(--theme-alpha); /* شفافية القوائم في باقي الثيمات الفاتحة (نفس الشريط) */
+
+--panel-grad: linear-gradient(90deg,
+  oklch(from var(--accent-src)
+    calc(0.975 * (1 - var(--sd)) + 0.9692 * var(--sd))
+    calc(clamp(0, calc(c * 0.15), 0.025) * (1 - var(--sd)) + 0.0122 * var(--sd))
+    calc(h * (1 - var(--sd)) + 29.9 * var(--sd))
+    / calc(var(--panel-alpha-other) * (1 - var(--sd)) + var(--panel-alpha) * var(--sd))),
+  oklch(from var(--accent-src)
+    calc(0.945 * (1 - var(--sd)) + 0.9341 * var(--sd))
+    calc(clamp(0, calc(c * 0.4), 0.06) * (1 - var(--sd)) + 0.0243 * var(--sd))
+    calc(h * (1 - var(--sd)) + 11.3 * var(--sd))
+    / calc(var(--panel-alpha-other) * (1 - var(--sd)) + var(--panel-alpha) * var(--sd))),
+  oklch(from var(--accent-src)
+    calc(0.915 * (1 - var(--sd)) + 0.9024 * var(--sd))
+    calc(clamp(0, calc(c * 0.6), 0.09) * (1 - var(--sd)) + 0.0364 * var(--sd))
+    calc(h * (1 - var(--sd)) + 338.6 * var(--sd))
+    / calc(var(--panel-alpha-other) * (1 - var(--sd)) + var(--panel-alpha) * var(--sd))));
 
     /* حدود القوائم: اللون المميز للثيم مخلوط بشوية أسود */
     --menu-border-dark: 20%;
@@ -691,7 +729,7 @@ panel-list {
 @media (prefers-color-scheme: dark) {
   :root {
     --theme-base: var(--lwt-accent-color, #000);
-    --theme-max-alpha: 0.75;     /* شفافية تدرج الثيم (قلّلها = أشفّ) */
+    --theme-max-alpha: 0.80;     /* شفافية تدرج الثيم (قلّلها = أشفّ) */
 
     /* التعرّف على المستثنيين: 1 = مستثنى، 0 = ثيم عادي.
        a) غامق جداً وقليل اللون (purple starfield #020412): سطوع أقل من 0.17 ولونية أقل من 0.045
@@ -993,4 +1031,33 @@ menupopup::part(content),
   border-color: transparent !important;
   outline: none !important;
   box-shadow: none !important;
+}
+
+/* ==========================================================
+   نافذة طلب تثبيت الإضافة (والإشعارات اللي زيها)
+   الفاتح: ألوان القائمة اللي الثيم نفسه معرّفها (popup و popup_text)
+   الداكن: نفس خلفية وتدرج قائمة الهمبرغر
+   ========================================================== */
+/* الأساس (الداكن): نفس تدرج القوائم العادية. الفاتح بيتغير في البلوك اللي تحته */
+#notification-popup::part(content),
+panel.popup-notification-panel::part(content),
+panel#notification-popup[type="arrow"]::part(content) {
+  background-color: transparent !important;
+  background-image: var(--panel-grad) !important;
+}
+/* الثيمات الفاتحة بس (اللي لون قوائمها المعرّف فاتح): ألوان القائمة اللي الثيم معرّفها.
+   بنعرفها من lwt-popup="light" اللي فايرفوكس بيحطه على النافذة، مش من وضع الجهاز */
+:root[lwt-popup="light"] #notification-popup {
+  --panel-color: var(--panel-text-color) !important;
+  --arrowpanel-color: var(--panel-text-color) !important;
+}
+:root[lwt-popup="light"] #notification-popup::part(content) {
+  background-color: var(--panel-background-color, Menu) !important;
+  background-image: none !important;
+  color: var(--panel-text-color, MenuText) !important;
+}
+/* من غير طبقة تانية جوه النافذة */
+#notification-popup .panel-arrowcontent,
+#notification-popup panelview {
+  background-image: none !important;
 }
