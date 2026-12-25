@@ -68,6 +68,7 @@
     rgba(var(--c3), var(--a-panel)));
 
   --glass-grad: var(--bar-grad);
+  --bar-grad-open: var(--bar-grad);   /* شريط العنوان وهو مفتوح + قائمة النتايج: بدون صورة الثيم (بيتغير في بلوك الدارك) */
   --ug: linear-gradient(to right, #9f1aff, #8a46ff, #5d7dff, #1c99ff, #00ddff);
 }
 
@@ -818,13 +819,21 @@ panel-list {
        ملاحظة: l و c هنا مش بتتحسب لوحدها، بتتحسب جوه oklch(from ...) تحت */
     --match-a: clamp(0, min((l - 0.09) / 0.01, (0.20 - l) / 0.03, (0.055 - c) / 0.01), 1);
     --match-b: clamp(0, 1 - (abs(l) + abs(c) * 2) / 0.05, 1);
-    --excl: var(--match-a);     /* الأسود الصافي (زي rgb(0,0,5)) بياخد تدرج من لونه مش الافتراضي */
+    /* الأحمر الغامق: red = 1 ليه، 0 لأي ثيم تاني (البني مش داخل) */
+    --red: calc(clamp(0, (c - 0.015) * 200, 1)
+              * clamp(0, (20 - abs(mod(h - 22 + 180, 360) - 180)) / 3, 1)
+              * clamp(0, (0.32 - l) * 50, 1));
+    --red-layer: linear-gradient(90deg,
+      oklch(from var(--theme-base) 0.23 0.075 18 / calc(var(--red) * var(--theme-max-alpha))),
+      oklch(from var(--theme-base) 0.29 0.100 23 / calc(var(--red) * var(--theme-max-alpha))),
+      oklch(from var(--theme-base) 0.34 0.115 27 / calc(var(--red) * var(--theme-max-alpha))));
+    --excl: calc(var(--match-a) * (1 - var(--red)));     /* الأسود الصافي (زي rgb(0,0,5)) بياخد تدرج من لونه مش الافتراضي */
 
     /* شفافية طبقة الثيم: صفر لو مستثنى */
     /* لو لون النافذة المكتوب فاتح والوضع داكن، يبقى شكل الثيم جاي من صورة واللون ده مش معبّر:
        1 = نشيل تدرج اللون ونسيب صورة الثيم تبان */
     --img-theme: clamp(0, (l - 0.55) * 20, 1);
-    --theme-alpha-dark: calc((1 - var(--excl)) * (1 - var(--img-theme)) * (1 - var(--pv)) * var(--theme-max-alpha));
+    --theme-alpha-dark: calc((1 - var(--excl)) * (1 - var(--img-theme)) * (1 - var(--pv)) * (1 - var(--red)) * var(--theme-max-alpha));
 
     /* درجات الثيم الغامقة: أغمق شوية من لون الثيم نفسه (نفس درجة اللون) */
     --dark-k1: 0.95;     /* كبّر الأرقام دي لو عايز التدرج أفتح */
@@ -888,7 +897,13 @@ panel-list {
         oklch(from var(--theme-base) 0.67 0.09 213 / var(--excl)));
 
     /* الشريط وقائمته: من غير أي تغميق (المستثنيين زي ما هم بالظبط) */
-    --bar-grad: var(--nb-dim-layer), var(--pv-layer), var(--theme-layer), var(--old-layer), var(--lwt-additional-images, none);
+    --bar-grad: var(--nb-dim-layer), var(--red-layer), var(--pv-layer), var(--theme-layer), var(--old-layer), var(--lwt-additional-images, none);
+
+    /* صورة الثيم (--lwt-additional-images) بتظهر مرة واحدة بس: في الخلفية نفسها وفي خانة الشريط وهو مقفول.
+       القوائم والـ panels وقائمة نتايج الشريط من غير الصورة (كانت بتتكرر تحتها)، وبدلها طبقة ساده من لون الثيم
+       عشان القائمة تفضل مقروءة ومش شفافة زيادة. قلّل 0.92 لو عايزها أشفّ. */
+    --menu-base: linear-gradient(oklch(from var(--theme-base) l c h / 0.92), oklch(from var(--theme-base) l c h / 0.92));
+    --bar-grad-open: var(--nb-dim-layer), var(--red-layer), var(--pv-layer), var(--theme-layer), var(--old-layer), var(--menu-base);
 
     /* تعتيم باقي القوائم (الهمبرغر وغيرها) بس: شوية صغيرة. كبّر الرقم لو عايزها أغمق */
     --menu-dim: 0.60;
@@ -899,11 +914,11 @@ panel-list {
     --glass-dim: 0.30;
     --glass-dim-color: oklch(from var(--theme-base) 0 0 0 / calc(var(--excl) * var(--glass-dim)));
     --glass-dim-layer: linear-gradient(var(--glass-dim-color), var(--glass-dim-color));
-    --glass-grad: var(--nb-dim-layer), var(--pv-layer), var(--theme-layer), var(--glass-dim-layer), var(--old-layer), var(--lwt-additional-images, none);
+    --glass-grad: var(--nb-dim-layer), var(--red-layer), var(--pv-layer), var(--theme-layer), var(--glass-dim-layer), var(--old-layer), var(--menu-base);
 
     /* باقي القوائم والـ panels: نفس تدرج الشريط + تعتيم صغير فوقه
        (المستثنيين: نفس التدرج الافتراضي، الباقي: تدرج الثيم) */
-    --menu-grad: var(--menu-dim-layer), var(--nb-dim-layer), var(--pv-layer), var(--theme-layer), var(--old-layer), var(--lwt-additional-images, none);
+    --menu-grad: var(--menu-dim-layer), var(--nb-dim-layer), var(--red-layer), var(--pv-layer), var(--theme-layer), var(--old-layer), var(--menu-base);
     --panel-grad: var(--menu-grad);
 
     /* حدود القوائم: مستثنى = لون التدرج الافتراضي (c2)، باقي الثيمات = من لون الثيم */
@@ -1141,4 +1156,74 @@ panel#notification-popup[type="arrow"]::part(content) {
 #notification-popup .panel-arrowcontent,
 #notification-popup panelview {
   background-image: none !important;
+}
+
+
+/* ==========================================================
+   خلفية التاب غير النشط: بس على 3 ثيمات
+     - Blue Falling Snow   (دارك: --excl أو --nb)
+     - Purple Starfield    (دارك: --excl أو --nb)
+     - Space Dream         (فاتح: --sd)
+   أي ثيم تاني: التاب غير النشط من غير خلفية (لون الكتابة وزرار الإغلاق زي ما هم)،
+   وتأثير الماوس فوق التاب بيرجع للثيم الطبيعي.
+   (آخر الملف عشان يغلب القواعد اللي فوق. للإلغاء: امسح البلوك ده كله.)
+   ========================================================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* لو ثيم رابع غامق (اللي بيتعرف بـ --pv) اتشال منه الخلفية وانت عايزها، خليها 1 */
+    --keep-pv: 0;
+    /* الأحمر والبني الغامق (درجة دافية وليها لون) مش من المستثنيين: warm = 1 ليهم */
+    --warm: calc(clamp(0, (c - 0.015) * 200, 1)
+               * clamp(0, (60 - abs(mod(h - 40 + 180, 360) - 180)) / 5, 1));
+    --tab-keep: calc(clamp(0, (var(--excl)) + (var(--nb)) + (var(--pv)) * var(--keep-pv), 1) * (1 - var(--warm)));
+  }
+
+  /* درجة كل لون من ألوان التابات الأربعة (oklch: سطوع لونية درجة) */
+  #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+1) { --tab-lch: 0.6432 0.2102 345.8; }   /* magenta */
+  #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+2) { --tab-lch: 0.7884 0.1966 130.9; }   /* lime */
+  #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+3) { --tab-lch: 0.7697 0.1213 66.6; }    /* orange */
+  #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+4) { --tab-lch: 0.8112 0.1248 205.4; }   /* cyan */
+
+  #tabbrowser-tabs .tab-background {
+    background-color: oklch(from var(--theme-base) var(--tab-lch) / calc(0.10 * var(--tab-keep))) !important;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    /* نفس ألوان --tc1..4 بالظبط، بس شفافيتها 10% لو الثيم هو Space Dream، وصفر لأي ثيم تاني */
+    --tb1: oklch(from var(--accent-src) calc(0.643 * (1 - var(--tab-S)) + var(--tab-new-L) * var(--tab-S)) calc(0.21 * (1 - var(--tab-S)) + var(--tab-new-C) * var(--tab-S)) calc(345.8 * (1 - var(--tab-S)) + (h + var(--tab-off1)) * var(--tab-S)) / calc(0.10 * var(--sd)));
+    --tb2: oklch(from var(--accent-src) calc(0.788 * (1 - var(--tab-S)) + var(--tab-new-L) * var(--tab-S)) calc(0.197 * (1 - var(--tab-S)) + var(--tab-new-C) * var(--tab-S)) calc(130.9 * (1 - var(--tab-S)) + (h + var(--tab-off2)) * var(--tab-S)) / calc(0.10 * var(--sd)));
+    --tb3: oklch(from var(--accent-src) calc(0.77 * (1 - var(--tab-S)) + var(--tab-new-L) * var(--tab-S)) calc(0.121 * (1 - var(--tab-S)) + var(--tab-new-C) * var(--tab-S)) calc(66.6 * (1 - var(--tab-S)) + (h + var(--tab-off3)) * var(--tab-S)) / calc(0.10 * var(--sd)));
+    --tb4: oklch(from var(--accent-src) calc(0.811 * (1 - var(--tab-S)) + var(--tab-new-L) * var(--tab-S)) calc(0.125 * (1 - var(--tab-S)) + var(--tab-new-C) * var(--tab-S)) calc(205.4 * (1 - var(--tab-S)) + (h + var(--tab-off4)) * var(--tab-S)) / calc(0.10 * var(--sd)));
+  }
+  #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+1) { --tab-bg: var(--tb1); }
+  #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+2) { --tab-bg: var(--tb2); }
+  #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+3) { --tab-bg: var(--tb3); }
+  #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+4) { --tab-bg: var(--tb4); }
+
+  #tabbrowser-tabs .tab-background {
+    background-color: var(--tab-bg) !important;
+  }
+}
+
+/* تأثير الماوس فوق التاب غير النشط: بتاع الثيم نفسه (في كل الثيمات) */
+#tabbrowser-tabs .tabbrowser-tab:not([selected]):hover .tab-background {
+  background-image: linear-gradient(
+    var(--tab-hover-background-color, color-mix(in srgb, currentColor 11%, transparent)),
+    var(--tab-hover-background-color, color-mix(in srgb, currentColor 11%, transparent))) !important;
+}
+
+/* ==========================================================
+   شريط العنوان وهو مفتوح (الكارت وقائمة النتايج): من غير صورة الثيم
+   وهو مقفول بيفضل زي ما هو (الصورة ظاهرة مرة واحدة)
+   ========================================================== */
+#urlbar[open] #urlbar-background,
+#urlbar[open] > .urlbar-background {
+  background: var(--bar-grad-open), var(--bar-base) !important;
+}
+#urlbar[open] #urlbar-results,
+#urlbarView-background,
+.urlbarView-background {
+  background: var(--bar-grad-open) !important;
 }
