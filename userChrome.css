@@ -1294,3 +1294,35 @@ menupopup, panel {
   --panel-border-color: transparent !important;
   --arrowpanel-border-color: transparent !important;
 }
+
+
+/* ==========================================================
+   تعديل: التدرج يظهر فوق صورة الثيم (كانت بتغطيه في قائمة الـ url والقوائم)
+   (للإلغاء: امسح البلوك ده كله)
+   ========================================================== */
+@media (prefers-color-scheme: dark) {
+  /* قائمة نتايج شريط العنوان: التدرج، وتحته الصورة، وتحتهم اللون الأساسي */
+  #urlbar[open] #urlbar-results {
+    background-image:
+      var(--nb-dim-layer), var(--red-layer), var(--pv-layer), var(--theme-layer), var(--old-layer),
+      var(--anim-img),
+      var(--menu-base) !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, var(--anim-repeat), no-repeat !important;
+    background-position: right top, right top, right top, right top, right top, var(--anim-pos), right top !important;
+  }
+
+  /* قائمة الهمبرغر وباقي الـ panels */
+  panel panelmultiview {
+    background-image:
+      var(--menu-dim-layer), var(--nb-dim-layer), var(--red-layer), var(--pv-layer), var(--theme-layer), var(--old-layer),
+      var(--anim-img),
+      var(--menu-base) !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, var(--anim-repeat), no-repeat !important;
+    background-position: right top, right top, right top, right top, right top, right top, var(--anim-pos), right top !important;
+  }
+}
+
+/* قوائم الكليك اليمين: فايرفوكس الحديث بيلوّنها من المتغير ده (::part(content) مش بيأثر عليها) */
+menupopup {
+  --panel-background-color: var(--panel-grad) !important;
+}
