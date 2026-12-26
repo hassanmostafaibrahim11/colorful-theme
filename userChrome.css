@@ -1227,3 +1227,70 @@ panel#notification-popup[type="arrow"]::part(content) {
 .urlbarView-background {
   background: var(--bar-grad-open) !important;
 }
+
+
+/* ==========================================================
+   صورة الثيم (المتحركة أو الثابتة) على القوائم وقائمة الـ url
+   مرة واحدة بس من غير تكرار. (للإلغاء: امسح البلوك ده كله)
+   ========================================================== */
+:root {
+  --anim-img: var(--lwt-additional-images, var(--lwt-header-image, none));
+  --anim-dim: rgba(0, 0, 0, 0.35);   /* تعتيم فوق الصورة عشان الكلام يبان: 0 = من غير */
+  --anim-size: auto;                 /* auto = بحجمها الأصلي ، cover = تملى القائمة (بتكبّر الصور الصغيرة) */
+  --anim-pos: var(--lwt-background-alignment, right top);    /* مكان كل صورة زي ما الثيم محدده */
+  --anim-repeat: var(--lwt-background-tiling, no-repeat);    /* الثيم هو اللي بيحدد: الصورة مرة، وشريط التدرج بيتمد */
+}
+@media (prefers-color-scheme: light) {
+  :root { --anim-dim: rgba(255, 255, 255, 0.45); }
+}
+
+/* الطبقات الداخلية شفافة عشان الصورة ما تتغطاش ولا تترسم مرتين */
+panelview,
+.panel-arrowcontent {
+  background-image: none !important;
+}
+
+/* القوائم العادية، والـ panels، وقائمة الهمبرغر، ونافذة الإشعارات */
+menupopup::part(content),
+panel:not(:has(panelmultiview))::part(content),
+panel panelmultiview,
+:root:root #notification-popup::part(content) {
+  background-image:
+    linear-gradient(var(--anim-dim), var(--anim-dim)),
+    var(--anim-img),
+    var(--panel-grad) !important;
+  background-repeat: no-repeat, var(--anim-repeat), no-repeat !important;
+  background-size: var(--anim-size) !important;
+  background-position: right top, var(--anim-pos), right top !important;
+}
+
+/* قائمة نتايج شريط العنوان */
+#urlbar[open] #urlbar-results {
+  background-image:
+    linear-gradient(var(--anim-dim), var(--anim-dim)),
+    var(--anim-img),
+    var(--bar-grad-open) !important;
+  background-repeat: no-repeat, var(--anim-repeat), no-repeat !important;
+  background-size: var(--anim-size) !important;
+  background-position: right top, var(--anim-pos), right top !important;
+}
+/* الطبقة اللي جوه القائمة كانت هتغطي الصورة */
+#urlbar[open] #urlbarView-background,
+#urlbar[open] .urlbarView-background {
+  background: transparent !important;
+}
+
+/* من غير أي حدود على القوائم والـ popups */
+menupopup::part(content),
+panel::part(content),
+panel panelmultiview,
+.panel-arrowcontent,
+:root:root #notification-popup::part(content) {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+menupopup, panel {
+  --panel-border-color: transparent !important;
+  --arrowpanel-border-color: transparent !important;
+}
