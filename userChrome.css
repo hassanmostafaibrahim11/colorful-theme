@@ -1326,3 +1326,15 @@ menupopup, panel {
 menupopup {
   --panel-background-color: var(--panel-grad) !important;
 }
+
+
+/* ==========================================================
+   شريط عنوان اللينك (تحت): نفس تدرج قائمة الكليك يمين
+   (للإلغاء: امسح البلوك ده)
+   ========================================================== */
+#statuspanel-label {
+  background-image: var(--panel-grad) !important;
+  background-color: var(--theme-base, Canvas) !important; /* أرضية معتمة تحت التدرج عشان الكلام يتقري */
+  color: var(--menu-color, var(--arrowpanel-color, CanvasText)) !important;
+  border-color: var(--menu-border) !important;
+}
