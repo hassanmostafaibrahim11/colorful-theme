@@ -1338,3 +1338,63 @@ menupopup {
   color: var(--menu-color, var(--arrowpanel-color, CanvasText)) !important;
   border-color: var(--menu-border) !important;
 }
+
+
+/* ==========================================================
+   الفاتح: كل القوائم تاخد نفس تدرج شريط العنوان بالظبط
+   (من غير الطبقة البيضا وصورة الثيم اللي كانوا مغطيين التدرج)
+   ========================================================== */
+@media (prefers-color-scheme: light) {
+  :root {
+    --panel-grad: var(--bar-grad);
+  }
+
+  menupopup::part(content),
+  panel:not(:has(panelmultiview))::part(content),
+  panel panelmultiview,
+  :root:root #notification-popup::part(content) {
+    background-image: var(--panel-grad) !important;
+    background-repeat: no-repeat !important;
+    background-size: auto !important;
+    background-position: right top !important;
+  }
+
+  #urlbar[open] #urlbar-results {
+    background-image: var(--bar-grad) !important;
+    background-repeat: no-repeat !important;
+    background-size: auto !important;
+    background-position: right top !important;
+  }
+}
+
+
+/* ==========================================================
+   الـ tooltip: نفس خلفية ولون كتابة قائمة الكليك يمين
+   (بتتبع الثيم تلقائياً في الفاتح والداكن)
+   ========================================================== */
+tooltip {
+  appearance: none !important;
+  background: var(--panel-grad) !important;
+  background-color: var(--lwt-accent-color, Menu) !important;  /* أرضية معتمة تحت التدرج */
+  color: var(--menu-color, var(--arrowpanel-color, MenuText)) !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 6px 10px !important;
+}
+
+
+/* ==========================================================
+   الفاتح (ومنه Space Dream): إجبار قائمة الكليك يمين على تدرج الشريط
+   حتى لو الثيم معرّف لون قوائم خاص بيه
+   ========================================================== */
+@media (prefers-color-scheme: light) {
+  :root:root menupopup {
+    appearance: none !important;
+    --panel-background-color: var(--bar-grad) !important;
+  }
+
+  :root:root menupopup::part(content) {
+    appearance: none !important;
+    background: var(--bar-grad) !important;
+  }
+}
