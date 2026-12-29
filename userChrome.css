@@ -1398,3 +1398,18 @@ tooltip {
     background: var(--bar-grad) !important;
   }
 }
+
+
+/* ==========================================================
+   كل أنواع الـ tooltip (عنوان اللينك، التابات، الأزرار): خلفية القوائم
+   بأولوية أعلى عشان مايرجعش أسود
+   ========================================================== */
+:root tooltip,
+:root tooltip#aHTMLTooltip {
+  appearance: none !important;
+  --panel-background-color: var(--panel-grad) !important;
+  background-image: var(--panel-grad) !important;
+  background-color: var(--theme-base, Menu) !important;
+  color: var(--menu-color, var(--arrowpanel-color, MenuText)) !important;
+  border: 1px solid var(--menu-border, transparent) !important;
+}
