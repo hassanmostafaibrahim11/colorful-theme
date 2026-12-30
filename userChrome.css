@@ -1413,3 +1413,70 @@ tooltip {
   color: var(--menu-color, var(--arrowpanel-color, MenuText)) !important;
   border: 1px solid var(--menu-border, transparent) !important;
 }
+
+
+/* ==========================================================
+   التاب النشط في الثيمات غير المستثناة:
+     الخلفية = لون التاب النشط بتاع الثيم نفسه، والإطار = لون الكتابة
+   المستثنيين (Blue Falling Snow / Purple Starfield / Space Dream) زي ما هم.
+   (للإلغاء: امسح البلوك ده كله)
+   ========================================================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mask-file: oklch(from var(--theme-base) 0 0 0 / var(--tab-keep));
+    --mask-theme: oklch(from var(--theme-base) 0 0 0 / calc(1 - var(--tab-keep)));
+  }
+  #tabbrowser-tabs .tabbrowser-tab[selected] {
+    --file-tint: color-mix(in srgb,
+      color-mix(in srgb, rgb(var(--tab-c)) 72%, var(--tab-lift)),
+      transparent calc(100% - var(--sel-tab-strength)));
+    --ring: color-mix(in srgb, rgb(var(--tab-c)) 70%, var(--tab-lift));
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --mask-file: oklch(from var(--accent-src) 0 0 0 / var(--sd));
+    --mask-theme: oklch(from var(--accent-src) 0 0 0 / calc(1 - var(--sd)));
+  }
+  #tabbrowser-tabs .tabbrowser-tab[selected] {
+    --file-tint: color-mix(in srgb,
+      color-mix(in srgb, var(--tab-col) var(--sel-tab-strength), white) 55%,
+      transparent);
+    --ring: var(--tab-fg);
+  }
+}
+
+#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
+  position: relative !important;
+  isolation: isolate;
+  background: transparent !important;
+}
+/* الإطار بلون الكتابة (تابات الـ container زي ما هي) */
+#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected]:not([usercontextid]) .tab-background {
+  outline: var(--sel-border-width) solid var(--ring) !important;
+  outline-offset: calc(-1 * var(--sel-border-width)) !important;
+}
+/* طبقتين: واحدة بس منهم بتظهر حسب الثيم */
+#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background::before,
+#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  padding: 0 !important;
+  border-radius: inherit !important;
+  z-index: -1;
+  pointer-events: none;
+}
+/* المستثنيين: لون الملف زي ما كان */
+#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background::before {
+  background: var(--file-tint) !important;
+  mask: linear-gradient(var(--mask-file), var(--mask-file)) !important;
+}
+/* باقي الثيمات: لون التاب النشط بتاع الثيم */
+#tabbrowser-tabs#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background::after {
+  background: var(--tab-background-color-selected,
+    var(--tab-selected-bgcolor,
+      var(--lwt-selected-tab-background-color,
+        var(--toolbar-background-color, var(--toolbar-bgcolor))))) !important;
+  mask: linear-gradient(var(--mask-theme), var(--mask-theme)) !important;
+}
