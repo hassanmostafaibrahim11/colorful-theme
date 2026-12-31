@@ -1443,8 +1443,8 @@ tooltip {
     /* تلاشي آخر الصورة المتحركة في لون القائمة عشان مايبانش خط فاصل */
     --fade-end: 160px;     /* ارتفاع الصورة: لو لسه فيه خط، قلّلها شوية */
     --light-fade: linear-gradient(to bottom,
-      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 0) calc(var(--fade-end) * 0.3),
-      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 1) var(--fade-end));
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 0) 30%,
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 1) 98%);
   }
 
   /* شريط العنوان وهو مقفول */
@@ -1463,76 +1463,41 @@ tooltip {
   :root:root #notification-popup::part(content) {
     background-image: var(--light-layer), var(--light-fade), var(--anim-img), var(--light-base) !important;
     background-repeat: no-repeat, no-repeat, var(--anim-repeat), no-repeat !important;
-    background-size: auto, auto, var(--anim-size), auto !important;
+    background-size: auto, 100% var(--fade-end), var(--anim-size), auto !important;
     background-position: right top, left top, var(--anim-pos), right top !important;
   }
 }
 
 
 /* ==========================================================
-   الفاتح + ثيم من غير صور/خلفيات متحركة:
-   القوائم والـ panels وشريط العنوان (مقفول ومفتوح) بنفس تدرج الثيم بالظبط
-   - lwtheme-image بيتحط لما الثيم فيه صورة header
-   - --lwt-additional-images بيتكتب في style لما فيه خلفيات إضافية
-   التدرج العادي (--bar-grad) من غير طبقات الثيمات المتحركة (للإلغاء: امسح البلوك ده)
+   الفاتح: شريط العنوان وقائمته وباقي القوائم بنفس الخلفية بالظبط
+   قاعدة واحدة للكل. صورة الثيم بتدوب في لون القائمة عشان مايبانش حرف مستطيلها.
+   (لازم يفضل آخر حاجة في الملف. للإلغاء: امسح البلوك ده كله)
    ========================================================== */
 @media (prefers-color-scheme: light) {
-  :root:root:not([lwtheme-image]):not([style*="--lwt-additional-images"]) {
-    & menupopup {
-      --panel-background-color: var(--bar-grad) !important;
-    }
+  :root {
+    --img-fade-start: 30px;    /* لحد هنا الصورة ظاهرة كاملة */
+    --img-fade-end: 140px;     /* من هنا لتحت الصورة مختفية: لو لسه فيه حرف باين قلّلها */
+    --img-fade: linear-gradient(to bottom,
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 0) var(--img-fade-start),
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 1) var(--img-fade-end));
+  }
 
-    & menupopup::part(content),
-    & panel:not(:has(panelmultiview))::part(content),
-    & panel panelmultiview,
-    & #notification-popup::part(content),
-    & #urlbar #urlbar-background,
-    & #urlbar > .urlbar-background,
-    & #urlbar[open] #urlbar-results {
-      background: var(--bar-grad) !important;
-    }
+  :root:root #urlbar[open] > :is(.urlbar-background, #urlbar-background),
+  :root:root #urlbar[open] #urlbar-results,
+  :root:root menupopup::part(content),
+  :root:root panel:not(:has(panelmultiview))::part(content),
+  :root:root panel panelmultiview,
+  :root:root #notification-popup::part(content) {
+    background-color: transparent !important;
+    background-image: var(--light-layer), var(--img-fade), var(--anim-img), var(--light-base) !important;
+    background-repeat: no-repeat, no-repeat, var(--anim-repeat), no-repeat !important;
+    background-size: auto !important;
+    background-position: left top, left top, var(--anim-pos), left top !important;
+  }
 
-    /* الشريط الصغير اللي بين شريط العنوان وقائمته */
-    & #urlbar[open] .urlbar-background::after {
-      background: var(--bar-grad) !important;
-    }
+  :root:root #urlbar[open] .urlbar-background::after {
+    display: none !important;
   }
 }
 
-
-/* ==========================================================
-   الفاتح: قائمة شريط العنوان كلها (الجزء العلوي والنتايج) بنفس خلفية باقي القوائم
-   ========================================================== */
-@media (prefers-color-scheme: light) {
-  #urlbar[open] #urlbar-background,
-  #urlbar[open] > .urlbar-background,
-  #urlbar[open] .urlbar-background::after {
-    background: var(--light-layer), var(--light-base) !important;
-  }
-}
-
-
-/* ==========================================================
-   الفاتح (كل الثيمات): الـ sidebar وشريط الأدوات اللي نازل منه لون واحد مصمت
-   من غير صورة ولا طبقات شفافة ولا حدود
-   ========================================================== */
-@media (prefers-color-scheme: light) {
-  :root:root:root {
-    --side-solid: var(--lwt-accent-color, var(--toolbar-background-color, Menu));
-
-    & #nav-bar,
-    & #browser,   /* ورا زوايا اللوحات المدورة */
-    & #sidebar-container {
-      background: var(--side-solid) !important;
-      border: none !important;
-      box-shadow: none !important;
-    }
-
-    & #sidebar-main,
-    & sidebar-main {
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-    }
-  }
-}
