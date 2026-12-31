@@ -1469,11 +1469,44 @@ tooltip {
 }
 
 
-/* الفاتح: الشريط الجانبي بلون الإطار ساده، عشان نهاية صورة الثيم ماتعملش خط فيه */
+/* الفاتح: الشريط الجانبي بنفس لون الشريط العلوي اللي نازل منه
+   (لون الإطار وفوقه طبقة لون الـ toolbar)، ومن غير صورة الثيم عشان مايبانش خط */
 @media (prefers-color-scheme: light) {
   #sidebar-main,
   sidebar-main {
+    --side-top: var(--toolbar-background-color, var(--toolbar-bgcolor, transparent));
     background-color: var(--lwt-accent-color) !important;
-    background-image: none !important;
+    background-image: linear-gradient(var(--side-top), var(--side-top)) !important;
+  }
+}
+
+
+/* ==========================================================
+   الفاتح + ثيم من غير صور/خلفيات متحركة:
+   القوائم والـ panels وشريط العنوان (مقفول ومفتوح) بنفس تدرج الثيم بالظبط
+   - lwtheme-image بيتحط لما الثيم فيه صورة header
+   - --lwt-additional-images بيتكتب في style لما فيه خلفيات إضافية
+   قوة التدرج من --light-cover فوق (للإلغاء: امسح البلوك ده)
+   ========================================================== */
+@media (prefers-color-scheme: light) {
+  :root:root:not([lwtheme-image]):not([style*="--lwt-additional-images"]) {
+    & menupopup {
+      --panel-background-color: var(--light-layer), var(--light-base) !important;
+    }
+
+    & menupopup::part(content),
+    & panel:not(:has(panelmultiview))::part(content),
+    & panel panelmultiview,
+    & #notification-popup::part(content),
+    & #urlbar #urlbar-background,
+    & #urlbar > .urlbar-background,
+    & #urlbar[open] #urlbar-results {
+      background: var(--light-layer), var(--light-base) !important;
+    }
+
+    /* الشريط الصغير اللي بين شريط العنوان وقائمته */
+    & #urlbar[open] .urlbar-background::after {
+      background: var(--light-layer), var(--light-base) !important;
+    }
   }
 }
