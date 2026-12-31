@@ -1521,6 +1521,7 @@ tooltip {
     --side-solid: var(--lwt-accent-color, var(--toolbar-background-color, Menu));
 
     & #nav-bar,
+    & #browser,   /* ورا زوايا اللوحات المدورة */
     & #sidebar-container {
       background: var(--side-solid) !important;
       border: none !important;
