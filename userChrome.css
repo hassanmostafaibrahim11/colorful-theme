@@ -1189,21 +1189,10 @@ panel#notification-popup[type="arrow"]::part(content) {
   }
 }
 
+/* الفاتح (ومنه Space Dream): التاب غير النشط من غير خلفية، الكلام بس هو الملون */
 @media (prefers-color-scheme: light) {
-  :root {
-    /* نفس ألوان --tc1..4 بالظبط، بس شفافيتها 10% لو الثيم هو Space Dream، وصفر لأي ثيم تاني */
-    --tb1: oklch(from var(--accent-src) calc(0.643 * (1 - var(--tab-S)) + var(--tab-new-L) * var(--tab-S)) calc(0.21 * (1 - var(--tab-S)) + var(--tab-new-C) * var(--tab-S)) calc(345.8 * (1 - var(--tab-S)) + (h + var(--tab-off1)) * var(--tab-S)) / calc(0.10 * var(--sd)));
-    --tb2: oklch(from var(--accent-src) calc(0.788 * (1 - var(--tab-S)) + var(--tab-new-L) * var(--tab-S)) calc(0.197 * (1 - var(--tab-S)) + var(--tab-new-C) * var(--tab-S)) calc(130.9 * (1 - var(--tab-S)) + (h + var(--tab-off2)) * var(--tab-S)) / calc(0.10 * var(--sd)));
-    --tb3: oklch(from var(--accent-src) calc(0.77 * (1 - var(--tab-S)) + var(--tab-new-L) * var(--tab-S)) calc(0.121 * (1 - var(--tab-S)) + var(--tab-new-C) * var(--tab-S)) calc(66.6 * (1 - var(--tab-S)) + (h + var(--tab-off3)) * var(--tab-S)) / calc(0.10 * var(--sd)));
-    --tb4: oklch(from var(--accent-src) calc(0.811 * (1 - var(--tab-S)) + var(--tab-new-L) * var(--tab-S)) calc(0.125 * (1 - var(--tab-S)) + var(--tab-new-C) * var(--tab-S)) calc(205.4 * (1 - var(--tab-S)) + (h + var(--tab-off4)) * var(--tab-S)) / calc(0.10 * var(--sd)));
-  }
-  #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+1) { --tab-bg: var(--tb1); }
-  #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+2) { --tab-bg: var(--tb2); }
-  #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+3) { --tab-bg: var(--tb3); }
-  #tabbrowser-tabs .tabbrowser-tab:nth-child(4n+4) { --tab-bg: var(--tb4); }
-
   #tabbrowser-tabs .tab-background {
-    background-color: var(--tab-bg) !important;
+    background-color: transparent !important;
   }
 }
 
@@ -1421,4 +1410,54 @@ tooltip {
    ========================================================== */
 #tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
   background: transparent !important;
+}
+
+
+/* ==========================================================
+   الفاتح: صورة الثيم المتحركة بنفس ترتيب طبقات الغامق:
+   تدرج الثيم (نص شفاف) فوق الصورة فوق لون أساسي معتم
+   (للإلغاء: امسح البلوك ده كله)
+   ========================================================== */
+@media (prefers-color-scheme: light) {
+  :root {
+    --light-cover: 0.55;   /* قوة التدرج فوق الصورة: قلّلها = الحركة أوضح ، كبّرها = أهدى */
+
+    --light-layer: linear-gradient(90deg,
+      oklch(from var(--accent-src)
+        calc(0.975 * (1 - var(--sd)) + 0.9692 * var(--sd))
+        calc(clamp(0, calc(c * 0.15), 0.025) * (1 - var(--sd)) + 0.0122 * var(--sd))
+        calc(h * (1 - var(--sd)) + 29.9 * var(--sd)) / var(--light-cover)),
+      oklch(from var(--accent-src)
+        calc(0.945 * (1 - var(--sd)) + 0.9341 * var(--sd))
+        calc(clamp(0, calc(c * 0.4), 0.06) * (1 - var(--sd)) + 0.0243 * var(--sd))
+        calc(h * (1 - var(--sd)) + 11.3 * var(--sd)) / var(--light-cover)),
+      oklch(from var(--accent-src)
+        calc(0.915 * (1 - var(--sd)) + 0.9024 * var(--sd))
+        calc(clamp(0, calc(c * 0.6), 0.09) * (1 - var(--sd)) + 0.0364 * var(--sd))
+        calc(h * (1 - var(--sd)) + 338.6 * var(--sd)) / var(--light-cover)));
+
+    --light-base: linear-gradient(
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 1),
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 1));
+  }
+
+  /* شريط العنوان وهو مقفول */
+  #urlbar:not([open]) #urlbar-background,
+  #urlbar:not([open]) > .urlbar-background {
+    background-image: var(--light-layer), var(--anim-img), var(--light-base) !important;
+    background-repeat: no-repeat, var(--anim-repeat), no-repeat !important;
+    background-position: right top, var(--anim-pos), right top !important;
+  }
+
+  /* قائمة الـ url، القوائم، الهمبرغر، ونوافذ الإشعارات */
+  #urlbar[open] #urlbar-results,
+  :root:root menupopup::part(content),
+  panel:not(:has(panelmultiview))::part(content),
+  panel panelmultiview,
+  :root:root #notification-popup::part(content) {
+    background-image: var(--light-layer), var(--anim-img), var(--light-base) !important;
+    background-repeat: no-repeat, var(--anim-repeat), no-repeat !important;
+    background-size: var(--anim-size) !important;
+    background-position: right top, var(--anim-pos), right top !important;
+  }
 }
