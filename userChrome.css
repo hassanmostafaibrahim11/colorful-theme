@@ -1439,6 +1439,12 @@ tooltip {
     --light-base: linear-gradient(
       oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 1),
       oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 1));
+
+    /* تلاشي آخر الصورة المتحركة في لون القائمة عشان مايبانش خط فاصل */
+    --fade-end: 160px;     /* ارتفاع الصورة: لو لسه فيه خط، قلّلها شوية */
+    --light-fade: linear-gradient(to bottom,
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 0) 30%,
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 1) 98%);
   }
 
   /* شريط العنوان وهو مقفول */
@@ -1455,9 +1461,19 @@ tooltip {
   panel:not(:has(panelmultiview))::part(content),
   panel panelmultiview,
   :root:root #notification-popup::part(content) {
-    background-image: var(--light-layer), var(--anim-img), var(--light-base) !important;
-    background-repeat: no-repeat, var(--anim-repeat), no-repeat !important;
-    background-size: var(--anim-size) !important;
-    background-position: right top, var(--anim-pos), right top !important;
+    background-image: var(--light-layer), var(--light-fade), var(--anim-img), var(--light-base) !important;
+    background-repeat: no-repeat, no-repeat, var(--anim-repeat), no-repeat !important;
+    background-size: auto, 100% var(--fade-end), var(--anim-size), auto !important;
+    background-position: right top, left top, var(--anim-pos), right top !important;
+  }
+}
+
+
+/* الفاتح: الشريط الجانبي بلون الإطار ساده، عشان نهاية صورة الثيم ماتعملش خط فيه */
+@media (prefers-color-scheme: light) {
+  #sidebar-main,
+  sidebar-main {
+    background-color: var(--lwt-accent-color) !important;
+    background-image: none !important;
   }
 }
