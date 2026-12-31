@@ -1443,8 +1443,8 @@ tooltip {
     /* تلاشي آخر الصورة المتحركة في لون القائمة عشان مايبانش خط فاصل */
     --fade-end: 160px;     /* ارتفاع الصورة: لو لسه فيه خط، قلّلها شوية */
     --light-fade: linear-gradient(to bottom,
-      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 0) 30%,
-      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 1) 98%);
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 0) calc(var(--fade-end) * 0.3),
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 1) var(--fade-end));
   }
 
   /* شريط العنوان وهو مقفول */
@@ -1463,20 +1463,8 @@ tooltip {
   :root:root #notification-popup::part(content) {
     background-image: var(--light-layer), var(--light-fade), var(--anim-img), var(--light-base) !important;
     background-repeat: no-repeat, no-repeat, var(--anim-repeat), no-repeat !important;
-    background-size: auto, 100% var(--fade-end), var(--anim-size), auto !important;
+    background-size: auto, auto, var(--anim-size), auto !important;
     background-position: right top, left top, var(--anim-pos), right top !important;
-  }
-}
-
-
-/* الفاتح: الشريط الجانبي بنفس لون الشريط العلوي اللي نازل منه
-   (لون الإطار وفوقه طبقة لون الـ toolbar)، ومن غير صورة الثيم عشان مايبانش خط */
-@media (prefers-color-scheme: light) {
-  #sidebar-main,
-  sidebar-main {
-    --side-top: var(--toolbar-background-color, var(--toolbar-bgcolor, transparent));
-    background-color: var(--lwt-accent-color) !important;
-    background-image: linear-gradient(var(--side-top), var(--side-top)) !important;
   }
 }
 
@@ -1486,12 +1474,12 @@ tooltip {
    القوائم والـ panels وشريط العنوان (مقفول ومفتوح) بنفس تدرج الثيم بالظبط
    - lwtheme-image بيتحط لما الثيم فيه صورة header
    - --lwt-additional-images بيتكتب في style لما فيه خلفيات إضافية
-   قوة التدرج من --light-cover فوق (للإلغاء: امسح البلوك ده)
+   التدرج العادي (--bar-grad) من غير طبقات الثيمات المتحركة (للإلغاء: امسح البلوك ده)
    ========================================================== */
 @media (prefers-color-scheme: light) {
   :root:root:not([lwtheme-image]):not([style*="--lwt-additional-images"]) {
     & menupopup {
-      --panel-background-color: var(--light-layer), var(--light-base) !important;
+      --panel-background-color: var(--bar-grad) !important;
     }
 
     & menupopup::part(content),
@@ -1501,12 +1489,49 @@ tooltip {
     & #urlbar #urlbar-background,
     & #urlbar > .urlbar-background,
     & #urlbar[open] #urlbar-results {
-      background: var(--light-layer), var(--light-base) !important;
+      background: var(--bar-grad) !important;
     }
 
     /* الشريط الصغير اللي بين شريط العنوان وقائمته */
     & #urlbar[open] .urlbar-background::after {
-      background: var(--light-layer), var(--light-base) !important;
+      background: var(--bar-grad) !important;
+    }
+  }
+}
+
+
+/* ==========================================================
+   الفاتح: قائمة شريط العنوان كلها (الجزء العلوي والنتايج) بنفس خلفية باقي القوائم
+   ========================================================== */
+@media (prefers-color-scheme: light) {
+  #urlbar[open] #urlbar-background,
+  #urlbar[open] > .urlbar-background,
+  #urlbar[open] .urlbar-background::after {
+    background: var(--light-layer), var(--light-base) !important;
+  }
+}
+
+
+/* ==========================================================
+   الفاتح (كل الثيمات): الـ sidebar وشريط الأدوات اللي نازل منه لون واحد مصمت
+   من غير صورة ولا طبقات شفافة ولا حدود
+   ========================================================== */
+@media (prefers-color-scheme: light) {
+  :root:root:root {
+    --side-solid: var(--lwt-accent-color, var(--toolbar-background-color, Menu));
+
+    & #nav-bar,
+    & #sidebar-container {
+      background: var(--side-solid) !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    & #sidebar-main,
+    & sidebar-main {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
     }
   }
 }
