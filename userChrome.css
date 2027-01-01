@@ -1420,7 +1420,7 @@ tooltip {
    ========================================================== */
 @media (prefers-color-scheme: light) {
   :root {
-    --light-cover: 0.55;   /* قوة التدرج فوق الصورة: قلّلها = الحركة أوضح ، كبّرها = أهدى */
+    --light-cover: 0.08;   /* قوة التدرج فوق الصورة: قلّلها = الحركة أوضح ، كبّرها = أهدى */
 
     --light-layer: linear-gradient(90deg,
       oklch(from var(--accent-src)
@@ -1469,22 +1469,19 @@ tooltip {
 }
 
 
+
 /* ==========================================================
-   الفاتح: شريط العنوان وقائمته وباقي القوائم بنفس الخلفية بالظبط
-   قاعدة واحدة للكل. صورة الثيم بتدوب في لون القائمة عشان مايبانش حرف مستطيلها.
-   (لازم يفضل آخر حاجة في الملف. للإلغاء: امسح البلوك ده كله)
+   الفاتح: باقي القوائم. صورة الثيم بتدوب في لون القائمة
    ========================================================== */
 @media (prefers-color-scheme: light) {
   :root {
-    --img-fade-start: 30px;    /* لحد هنا الصورة ظاهرة كاملة */
-    --img-fade-end: 140px;     /* من هنا لتحت الصورة مختفية: لو لسه فيه حرف باين قلّلها */
+    --img-fade-start: 110px;    /* لحد هنا الصورة ظاهرة كاملة */
+    --img-fade-end: 160px;     /* من هنا لتحت الصورة مختفية */
     --img-fade: linear-gradient(to bottom,
       oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 0) var(--img-fade-start),
       oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 1) var(--img-fade-end));
   }
 
-  :root:root #urlbar[open] > :is(.urlbar-background, #urlbar-background),
-  :root:root #urlbar[open] #urlbar-results,
   :root:root menupopup::part(content),
   :root:root panel:not(:has(panelmultiview))::part(content),
   :root:root panel panelmultiview,
@@ -1496,8 +1493,152 @@ tooltip {
     background-position: left top, left top, var(--anim-pos), left top !important;
   }
 
+  /* شريط العنوان وهو مفتوح + قائمته: نفس طبقات باقي القوائم (بالخلفية المتحركة)،
+     وصورة القائمة بتكمّل من المكان اللي خلصت عنده صورة الشريط */
+  :root:root #urlbar[open] > :is(.urlbar-background, #urlbar-background),
+  :root:root #urlbar[open] #urlbar-results {
+    background-color: transparent !important;
+    background-image: var(--light-layer), var(--img-fade), var(--anim-img), var(--light-base) !important;
+    background-repeat: no-repeat, no-repeat, var(--anim-repeat), no-repeat !important;
+    background-size: auto !important;
+    background-position: left top, left top, var(--anim-pos), left top !important;
+  }
+  /* الشريط وقائمته الاتنين بيرسموا الخلفية بإحداثيات النافذة نفسها،
+     فكل جزء بياخد قطعته من نفس الصورة والتدرج من غير وصلة */
+  :root:root #urlbar[open] > :is(.urlbar-background, #urlbar-background),
+  :root:root #urlbar[open] #urlbar-results {
+    background-attachment: fixed !important;
+  }
   :root:root #urlbar[open] .urlbar-background::after {
     display: none !important;
   }
+
+  /* من غير حدود ولا إطار ولا ظل على القوائم */
+  :root:root :is(menupopup, panel) {
+    --panel-border-color: transparent !important;
+    --arrowpanel-border-color: transparent !important;
+    --menu-border-color: transparent !important;
+    --panel-box-shadow: none !important;
+  }
+  :root:root menupopup::part(content),
+  :root:root panel::part(content),
+  :root:root panel panelmultiview,
+  :root:root panel :is(.panel-viewcontainer, .panel-viewstack, panelview),
+  :root:root #urlbar[open] > :is(.urlbar-background, #urlbar-background),
+  :root:root #urlbar[open] #urlbar-results {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
 }
 
+
+/* ==========================================================
+   الفاتح: تدرج واحد بطول الشريط وقائمته كأنهم قطعة واحدة
+   (تدرج أفقي بس، من غير أي تغيير رأسي، فوق نفس الطبقات في الجزأين)
+   ========================================================== */
+@media (prefers-color-scheme: light) {
+  :root {
+    --one-strength: 0.28;   /* قوة التدرج عند اليمين: كبّرها = أوضح */
+    --one-grad: linear-gradient(90deg,
+      oklch(from var(--accent-src) 0.82 c h / 0.03),
+      oklch(from var(--accent-src) 0.82 c h / var(--one-strength)));
+  }
+  :root:root #urlbar[open] > :is(.urlbar-background, #urlbar-background),
+  :root:root #urlbar[open] #urlbar-results {
+    background-image: var(--one-grad), var(--light-layer), var(--img-fade), var(--anim-img), var(--light-base) !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, var(--anim-repeat), no-repeat !important;
+    background-position: left top, left top, left top, var(--anim-pos), left top !important;
+    background-attachment: scroll, fixed, fixed, fixed, fixed !important;
+  }
+}
+
+
+/* ==========================================================
+   الفاتح: تفتيح أقصى اليمين، ونفس التدرج للشريط المقفول والمفتوح وقائمته
+   (ألوان بس، من غير حدود ولا مقاسات. للإلغاء: امسح البلوك ده)
+   ========================================================== */
+@media (prefers-color-scheme: light) {
+  :root {
+    --right-veil: 0.40;   /* تفتيح اليمين: كبّرها = أفتح ، صغّرها = أغمق */
+    --veil-grad: linear-gradient(90deg,
+      oklch(from var(--accent-src) 0.975 clamp(0, calc(c * 0.15), 0.02) h / 0) 45%,
+      oklch(from var(--accent-src) 0.975 clamp(0, calc(c * 0.15), 0.02) h / var(--right-veil)));
+  }
+  :root:root:root #urlbar > :is(.urlbar-background, #urlbar-background),
+  :root:root:root #urlbar[open] #urlbar-results {
+    background-image: var(--veil-grad), var(--one-grad), var(--light-layer), var(--img-fade), var(--anim-img), var(--light-base) !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, var(--anim-repeat), no-repeat !important;
+    background-size: auto !important;
+    background-position: left top, left top, left top, left top, var(--anim-pos), left top !important;
+    background-attachment: scroll, scroll, fixed, fixed, fixed, fixed !important;
+  }
+}
+
+
+/* ==========================================================
+   الفاتح + الثيمات اللي ليها صورة بس: الرسمة من غير خلفيتها
+   1) color-dodge بيحوّل خلفية الصورة الفاتحة لأبيض
+   2) multiply بلون القائمة: الأبيض يبقى لون القائمة بالظبط، فمفيش أي طبقة
+   الثيمات السادة مش داخلة في القاعدة دي. (للإلغاء: امسح البلوك ده)
+   ========================================================== */
+@media (prefers-color-scheme: light) {
+  :root:root:root[style*="--lwt-additional-images: url"],
+  :root:root:root[lwtheme-image] {
+    --img-clean: 0.22;   /* لو لسه فيه أثر لخلفية الصورة كبّرها (0.28)، ولو الرسمة بهتت صغّرها */
+    --img-dodge: linear-gradient(color(srgb var(--img-clean) var(--img-clean) var(--img-clean)), color(srgb var(--img-clean) var(--img-clean) var(--img-clean)));
+  }
+
+  :root:root:root[style*="--lwt-additional-images: url"] menupopup::part(content),
+  :root:root:root[style*="--lwt-additional-images: url"] panel:not(:has(panelmultiview))::part(content),
+  :root:root:root[style*="--lwt-additional-images: url"] panel panelmultiview,
+  :root:root:root[style*="--lwt-additional-images: url"] #notification-popup::part(content),
+  :root:root:root[lwtheme-image] menupopup::part(content),
+  :root:root:root[lwtheme-image] panel:not(:has(panelmultiview))::part(content),
+  :root:root:root[lwtheme-image] panel panelmultiview,
+  :root:root:root[lwtheme-image] #notification-popup::part(content) {
+    background-color: #fff !important;
+    background-image: var(--light-layer), var(--light-base), var(--img-dodge), var(--anim-img) !important;
+    background-blend-mode: normal, multiply, color-dodge, normal !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, var(--anim-repeat) !important;
+    background-position: left top, left top, left top, var(--anim-pos) !important;
+  }
+
+  /* شريط العنوان وقائمته: الرسمة مرة واحدة، بتبدأ من أعلى الشريط.
+     لو بدايتها أعلى أو أوطى من الشريط غيّر 40px */
+  :root:root:root[style*="--lwt-additional-images: url"] #urlbar > :is(.urlbar-background, #urlbar-background),
+  :root:root:root[style*="--lwt-additional-images: url"] #urlbar[open] #urlbar-results,
+  :root:root:root[lwtheme-image] #urlbar > :is(.urlbar-background, #urlbar-background),
+  :root:root:root[lwtheme-image] #urlbar[open] #urlbar-results {
+    background-color: #fff !important;
+    background-image: var(--veil-grad), var(--one-grad), var(--light-layer), var(--light-base), var(--img-dodge), var(--anim-img) !important;
+    background-blend-mode: normal, normal, normal, multiply, color-dodge, normal !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
+    background-position: left top, left top, left top, left top, left top, right 40px !important;
+    background-attachment: scroll, scroll, fixed, fixed, fixed, fixed !important;
+  }
+}
+
+
+/* ==========================================================
+   أيقونة الصوت في التاب: بلون الثيم. (للإلغاء: امسح البلوك ده)
+   ========================================================== */
+#tabbrowser-tabs .tabbrowser-tab :is(.tab-audio-button, .tab-icon-overlay) {
+  --icon-src: var(--lwt-tab-line-color, var(--toolbarbutton-icon-fill, currentColor));
+  --icon-L: 0.50;   /* في الفاتح: صغّرها = أغمق */
+  /* نص لون الثيم الأصلي ونص درجة أوضح منه */
+  --theme-icon: color-mix(in oklab, var(--icon-src), oklch(from var(--icon-src) var(--icon-L) clamp(0, calc(c * 1.4), 0.19) h));
+  color: var(--theme-icon) !important;
+  fill: var(--theme-icon) !important;
+  stroke: transparent !important;
+  -moz-context-properties: fill, stroke !important;
+  --button-text-color: var(--theme-icon) !important;
+  --button-text-color-ghost: var(--theme-icon) !important;
+  --button-text-color-hover: var(--theme-icon) !important;
+  --button-text-color-active: var(--theme-icon) !important;
+}
+@media (prefers-color-scheme: dark) {
+  #tabbrowser-tabs .tabbrowser-tab :is(.tab-audio-button, .tab-icon-overlay) {
+    --icon-L: 0.82;
+  }
+}
