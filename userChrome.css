@@ -1560,7 +1560,7 @@ tooltip {
    ========================================================== */
 @media (prefers-color-scheme: light) {
   :root {
-    --right-veil: 0.40;   /* تفتيح اليمين: كبّرها = أفتح ، صغّرها = أغمق */
+    --right-veil: 0.22;   /* تفتيح اليمين: كبّرها = أفتح ، صغّرها = أغمق */
     --veil-grad: linear-gradient(90deg,
       oklch(from var(--accent-src) 0.975 clamp(0, calc(c * 0.15), 0.02) h / 0) 45%,
       oklch(from var(--accent-src) 0.975 clamp(0, calc(c * 0.15), 0.02) h / var(--right-veil)));
@@ -1640,5 +1640,88 @@ tooltip {
 @media (prefers-color-scheme: dark) {
   #tabbrowser-tabs .tabbrowser-tab :is(.tab-audio-button, .tab-icon-overlay) {
     --icon-L: 0.82;
+  }
+}
+
+
+
+/* ==========================================================
+   الفاتح + الثيمات السادة (اللي ملهاش صورة url): كل القوائم بنفس تدرج شريط العنوان
+   من غير أي طبقة صورة أو لون أغمق من فوق. الثيمات المتحركة مش داخلة هنا.
+   (لازم يفضل آخر حاجة. للإلغاء: امسح البلوك ده)
+   ========================================================== */
+@media (prefers-color-scheme: light) {
+  :root:root:root:root:not([style*="--lwt-additional-images: url"]):not([lwtheme-image]) menupopup::part(content),
+  :root:root:root:root:not([style*="--lwt-additional-images: url"]):not([lwtheme-image]) panel:not(:has(panelmultiview))::part(content),
+  :root:root:root:root:not([style*="--lwt-additional-images: url"]):not([lwtheme-image]) panel panelmultiview,
+  :root:root:root:root:not([style*="--lwt-additional-images: url"]):not([lwtheme-image]) #notification-popup::part(content),
+  :root:root:root:root:not([style*="--lwt-additional-images: url"]):not([lwtheme-image]) #urlbar > :is(.urlbar-background, #urlbar-background),
+  :root:root:root:root:not([style*="--lwt-additional-images: url"]):not([lwtheme-image]) #urlbar[open] #urlbar-results {
+    background-color: transparent !important;
+    background-image: var(--veil-grad), var(--one-grad), var(--light-layer), var(--light-base) !important;
+    background-blend-mode: normal !important;
+    background-repeat: no-repeat !important;
+    background-size: auto !important;
+    background-position: left top !important;
+    background-attachment: scroll !important;
+  }
+}
+
+
+/* ==========================================================
+   الفاتح + الثيمات المتحركة: نفس طريقة الغامق
+   التدرج فوق الصورة المتحركة فوق أرضية، من غير خلط ولا أرضية بيضا.
+   (لازم يفضل آخر حاجة. للإلغاء: امسح البلوك ده)
+   ========================================================== */
+@media (prefers-color-scheme: light) {
+  :root:root:root[style*="--lwt-additional-images: url"],
+  :root:root:root[lwtheme-image] {
+    --light-cover: 0.80;   /* زي الغامق. لو الحركة باهتة صغّرها (0.65) */
+
+    --right-lift: 0;          /* تفتيح آخر التدرج على اليمين: 0 = زي دلوقتي ، 0.03 أفتح ، 0.05 أفتح أكتر */
+    /* تلاشي الصورة على مسافة طويلة وبالتدريج، عشان مايبانش خط عند آخره */
+    --img-fade: linear-gradient(to bottom,
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 0) 40px,
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 0.10) 70px,
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 0.30) 100px,
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 0.55) 130px,
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 0.78) 160px,
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 0.93) 185px,
+      oklch(from var(--accent-src) 0.97 clamp(0, calc(c * 0.2), 0.02) h / 1) 210px);
+
+    /* نفس --light-layer اللي فوق، مع إضافة --right-lift لآخر لون */
+    --light-layer: linear-gradient(90deg,
+      oklch(from var(--accent-src)
+        calc(0.975 * (1 - var(--sd)) + 0.9692 * var(--sd))
+        calc(clamp(0, calc(c * 0.15), 0.025) * (1 - var(--sd)) + 0.0122 * var(--sd))
+        calc(h * (1 - var(--sd)) + 29.9 * var(--sd)) / var(--light-cover)),
+      oklch(from var(--accent-src)
+        calc(0.945 * (1 - var(--sd)) + 0.9341 * var(--sd))
+        calc(clamp(0, calc(c * 0.4), 0.06) * (1 - var(--sd)) + 0.0243 * var(--sd))
+        calc(h * (1 - var(--sd)) + 11.3 * var(--sd)) / var(--light-cover)),
+      oklch(from var(--accent-src)
+        calc(0.915 * (1 - var(--sd)) + 0.9024 * var(--sd) + var(--right-lift))
+        calc(clamp(0, calc(c * 0.6), 0.09) * (1 - var(--sd)) + 0.0364 * var(--sd))
+        calc(h * (1 - var(--sd)) + 338.6 * var(--sd)) / var(--light-cover)));
+  }
+
+  :root:root:root[style*="--lwt-additional-images: url"] menupopup::part(content),
+  :root:root:root[style*="--lwt-additional-images: url"] panel:not(:has(panelmultiview))::part(content),
+  :root:root:root[style*="--lwt-additional-images: url"] panel panelmultiview,
+  :root:root:root[style*="--lwt-additional-images: url"] #notification-popup::part(content),
+  :root:root:root[style*="--lwt-additional-images: url"] #urlbar > :is(.urlbar-background, #urlbar-background),
+  :root:root:root[style*="--lwt-additional-images: url"] #urlbar[open] #urlbar-results,
+  :root:root:root[lwtheme-image] menupopup::part(content),
+  :root:root:root[lwtheme-image] panel:not(:has(panelmultiview))::part(content),
+  :root:root:root[lwtheme-image] panel panelmultiview,
+  :root:root:root[lwtheme-image] #notification-popup::part(content),
+  :root:root:root[lwtheme-image] #urlbar > :is(.urlbar-background, #urlbar-background),
+  :root:root:root[lwtheme-image] #urlbar[open] #urlbar-results {
+    background-color: transparent !important;
+    background-blend-mode: normal !important;
+    background-image: var(--light-layer), var(--img-fade), var(--anim-img), var(--light-base) !important;
+    background-repeat: no-repeat, no-repeat, var(--anim-repeat), no-repeat !important;
+    background-size: auto !important;
+    background-position: left top, left top, var(--anim-pos), left top !important;
   }
 }
