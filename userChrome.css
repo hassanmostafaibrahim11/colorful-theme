@@ -811,7 +811,7 @@ panel-list {
 @media (prefers-color-scheme: dark) {
   :root {
     --theme-base: var(--lwt-accent-color, #000);
-    --theme-max-alpha: 0.65;     /* شفافية تدرج الثيم (قلّلها = أشفّ) */
+    --theme-max-alpha: 0.80;     /* شفافية تدرج الثيم (قلّلها = أشفّ) */
 
     /* التعرّف على المستثنيين: 1 = مستثنى، 0 = ثيم عادي.
        a) غامق جداً وقليل اللون (purple starfield #020412): سطوع أقل من 0.17 ولونية أقل من 0.045
@@ -1729,3 +1729,50 @@ tooltip {
   }
 }
                                  /* إنتهى */
+
+
+/* ==========================================================
+   الغامق + الثيمات المتحركة: الرسمة تدوب في لون القائمة من غير خط فاصل
+   (لازم يفضل آخر حاجة. للإلغاء: امسح البلوك ده)
+   ========================================================== */
+@media (prefers-color-scheme: dark) {
+  :root:root:root[style*="--lwt-additional-images: url"],
+  :root:root:root[lwtheme-image] {
+    --dk-fade-start: 40px;    /* من هنا الرسمة بتبدأ تدوب */
+    --dk-fade-end: 180px;     /* هنا بتختفي خالص. لو لسه فيه خط قلّلها (150px) */
+    --dk-solid: oklch(from var(--theme-base) l c h / 1);
+    --dk-clear: oklch(from var(--theme-base) l c h / 0);
+    --dk-fade: linear-gradient(to bottom,
+      var(--dk-clear) var(--dk-fade-start),
+      oklch(from var(--theme-base) l c h / 0.20) calc(var(--dk-fade-start) * 0.7 + var(--dk-fade-end) * 0.3),
+      oklch(from var(--theme-base) l c h / 0.75) calc(var(--dk-fade-start) * 0.3 + var(--dk-fade-end) * 0.7),
+      var(--dk-solid) var(--dk-fade-end));
+    --dk-base: linear-gradient(var(--dk-solid), var(--dk-solid));
+  }
+
+  /* قائمة شريط العنوان */
+  :root:root:root[style*="--lwt-additional-images: url"] #urlbar[open] #urlbar-results,
+  :root:root:root[lwtheme-image] #urlbar[open] #urlbar-results {
+    background-image: var(--nb-dim-layer), var(--red-layer), var(--pv-layer), var(--theme-layer), var(--old-layer),
+      var(--dk-fade), var(--anim-img), var(--dk-base) !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, var(--anim-repeat), no-repeat !important;
+    background-size: auto !important;
+    background-position: right top, right top, right top, right top, right top, right top, var(--anim-pos), right top !important;
+  }
+
+  /* الهمبرغر، الكليك اليمين، ونوافذ الإشعارات */
+  :root:root:root[style*="--lwt-additional-images: url"] menupopup::part(content),
+  :root:root:root[style*="--lwt-additional-images: url"] panel:not(:has(panelmultiview))::part(content),
+  :root:root:root[style*="--lwt-additional-images: url"] panel panelmultiview,
+  :root:root:root[style*="--lwt-additional-images: url"] #notification-popup::part(content),
+  :root:root:root[lwtheme-image] menupopup::part(content),
+  :root:root:root[lwtheme-image] panel:not(:has(panelmultiview))::part(content),
+  :root:root:root[lwtheme-image] panel panelmultiview,
+  :root:root:root[lwtheme-image] #notification-popup::part(content) {
+    background-image: var(--menu-dim-layer), var(--nb-dim-layer), var(--red-layer), var(--pv-layer), var(--theme-layer), var(--old-layer),
+      var(--dk-fade), var(--anim-img), var(--dk-base) !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, var(--anim-repeat), no-repeat !important;
+    background-size: auto !important;
+    background-position: right top, right top, right top, right top, right top, right top, right top, var(--anim-pos), right top !important;
+  }
+}
