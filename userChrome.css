@@ -824,9 +824,9 @@ panel-list {
               * clamp(0, (20 - abs(mod(h - 22 + 180, 360) - 180)) / 3, 1)
               * clamp(0, (0.32 - l) * 50, 1));
     --red-layer: linear-gradient(90deg,
-      oklch(from var(--theme-base) 0.23 0.075 18 / calc(var(--red) * var(--theme-max-alpha))),
-      oklch(from var(--theme-base) 0.29 0.100 23 / calc(var(--red) * var(--theme-max-alpha))),
-      oklch(from var(--theme-base) 0.34 0.115 27 / calc(var(--red) * var(--theme-max-alpha))));
+      oklch(from var(--theme-base) calc(0.23 - var(--darken)) 0.075 18 / calc(var(--red) * var(--theme-max-alpha))),
+      oklch(from var(--theme-base) calc(0.29 - var(--darken)) 0.100 23 / calc(var(--red) * var(--theme-max-alpha))),
+      oklch(from var(--theme-base) calc(0.34 - var(--darken)) 0.115 27 / calc(var(--red) * var(--theme-max-alpha))));
     --excl: calc(var(--match-a) * (1 - var(--red)));     /* الأسود الصافي (زي rgb(0,0,5)) بياخد تدرج من لونه مش الافتراضي */
 
     /* شفافية طبقة الثيم: صفر لو مستثنى */
@@ -834,6 +834,9 @@ panel-list {
        1 = نشيل تدرج اللون ونسيب صورة الثيم تبان */
     --img-theme: clamp(0, (l - 0.55) * 20, 1);
     --theme-alpha-dark: calc((1 - var(--excl)) * (1 - var(--img-theme)) * (1 - var(--pv)) * (1 - var(--red)) * var(--theme-max-alpha));
+
+    /* تغميق تدرج الثيمات الغامقة غير المستثناة: كبّره = أغمق ، 0 = زي الأول */
+    --darken: 0.09;
 
     /* درجات الثيم الغامقة: أغمق شوية من لون الثيم نفسه (نفس درجة اللون) */
     --dark-k1: 0.95;     /* كبّر الأرقام دي لو عايز التدرج أفتح */
@@ -853,13 +856,13 @@ panel-list {
     --nb-dim-layer: linear-gradient(var(--nb-dim-color), var(--nb-dim-color));
 
     --theme-d1: oklch(from var(--theme-base)
-      calc(clamp(0.21, calc(l * var(--dark-k1) + 0.07), 0.51) * (1 - var(--nb)) + var(--nb-L1) * var(--nb))
+      calc((clamp(0.21, calc(l * var(--dark-k1) + 0.07), 0.51) - var(--darken)) * (1 - var(--nb)) + var(--nb-L1) * var(--nb))
       calc(c * 1.25 * (1 - var(--nb)) + var(--nb-C1) * var(--nb)) calc(h * (1 - var(--nb)) + var(--nb-H1) * var(--nb)) / var(--theme-alpha-dark));
     --theme-d2: oklch(from var(--theme-base)
-      calc(clamp(0.26, calc(l * var(--dark-k2) + 0.09), 0.56) * (1 - var(--nb)) + var(--nb-L2) * var(--nb))
+      calc((clamp(0.26, calc(l * var(--dark-k2) + 0.09), 0.56) - var(--darken)) * (1 - var(--nb)) + var(--nb-L2) * var(--nb))
       calc(c * 1.35 * (1 - var(--nb)) + var(--nb-C2) * var(--nb)) calc(h * (1 - var(--nb)) + var(--nb-H2) * var(--nb)) / var(--theme-alpha-dark));
     --theme-d3: oklch(from var(--theme-base)
-      calc(clamp(0.31, calc(l * var(--dark-k3) + 0.11), 0.61) * (1 - var(--nb)) + var(--nb-L3) * var(--nb))
+      calc((clamp(0.31, calc(l * var(--dark-k3) + 0.11), 0.61) - var(--darken)) * (1 - var(--nb)) + var(--nb-L3) * var(--nb))
       calc(c * 1.45 * (1 - var(--nb)) + var(--nb-C3) * var(--nb)) calc(h * (1 - var(--nb)) + var(--nb-H3) * var(--nb)) / var(--theme-alpha-dark));
 
     --theme-layer: linear-gradient(90deg, var(--theme-d1), var(--theme-d2), var(--theme-d3));
@@ -868,9 +871,9 @@ panel-list {
        pv = 1 للثيم ده بس، 0 لأي ثيم تاني */
     --pv: clamp(0, (0.02 - (abs(l - 0.273) + abs(c - 0.055) * 2)) / 0.005, 1);
     --pv-layer: linear-gradient(90deg,
-      oklch(from var(--theme-base) 0.25 0.105 293 / calc(var(--pv) * var(--theme-max-alpha))),
-      oklch(from var(--theme-base) 0.30 0.110 296 / calc(var(--pv) * var(--theme-max-alpha))),
-      oklch(from var(--theme-base) 0.35 0.115 300 / calc(var(--pv) * var(--theme-max-alpha))));
+      oklch(from var(--theme-base) calc(0.25 - var(--darken)) 0.105 293 / calc(var(--pv) * var(--theme-max-alpha))),
+      oklch(from var(--theme-base) calc(0.30 - var(--darken)) 0.110 296 / calc(var(--pv) * var(--theme-max-alpha))),
+      oklch(from var(--theme-base) calc(0.35 - var(--darken)) 0.115 300 / calc(var(--pv) * var(--theme-max-alpha))));
 
     /* التدرج الافتراضي (c1/c2/c3) للمستثنيين بس: شفافيته = 0 في الثيمات العادية.
        نفس ألوان --c1/--c2/--c3 بالظبط بس oklch عشان الشفافية تتحكم فيها المطابقة:
